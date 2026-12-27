@@ -6,6 +6,14 @@ permalink: /ina229-esp32-wiring/
 
 The INA229 talks SPI, runs from 2.7 V to 5.5 V, and measures a bus of up to 85 V. That means it can sit on a 12 V, 24 V or 48 V battery while its logic side runs from the ESP32's 3.3 V.
 
+## Wiring diagram
+
+<img src="{{ '/assets/ina229-esp32-wiring.jpg' | relative_url }}" width="2688" height="1512" style="width:100%;height:auto" alt="Wiring diagram of an ESP32 and an INA229 module: 3V3 to VCC, GND to GND, GPIO 5 to CS, GPIO 18 to SCLK, GPIO 19 to MISO, GPIO 23 to MOSI and optional GPIO 22 to ALERT. An external shunt sits between the main fuse and the load, with IN+ and VBUS on the battery side and IN− on the load side">
+
+This shows an external shunt on the high side, between the battery and the load. Fit the main fuse close to the battery, size it for your cable, and disconnect the battery while you wire it up.
+
+**Use one shunt, not two.** Many modules come with their own shunt, usually marked R015 or R002. With an external shunt, that one has to be removed, or the two sit in parallel, the readings are wrong and load current flows through the thin sense wires. To use the module's own shunt instead, leave out the external one and run the load current through the module's IN+ and IN− terminals, within its rating.
+
 ## Pin connections
 
 | INA229 pin | ESP32 Dev Module | Notes |
