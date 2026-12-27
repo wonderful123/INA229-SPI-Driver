@@ -1,0 +1,14 @@
+title: INA229 SPI Driver
+description: TI INA229 / INA228 guides, shunt calculator and an open-source C++17 driver for ESP32, Arduino and PlatformIO.
+url: https://wonderful123.github.io
+baseurl: /INA229-SPI-Driver
+lang: en
+author: Josh Jenkins
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

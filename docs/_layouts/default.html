@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d47;--line:#26357a;--ink:#eef1ff;--dim:#aab3dc;--blue:#3b4fd8;--teal:#4fc1c6;--yellow:#f7e463}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{border-bottom:1px solid var(--line);padding-block:14px}
+.top .wrap{max-width:1240px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.top a{color:var(--dim);text-decoration:none;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.top a.home{color:var(--ink);font:800 19px "Red Hat Display",sans-serif;margin-right:auto}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800;margin:0 0 16px}
+h2{font-size:clamp(23px,3vw,30px);margin:36px 0 10px}
+h3{font-size:19px;margin:24px 0 6px}
+a{color:var(--teal)}
+a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+code{font:15px "Red Hat Mono",ui-monospace,monospace;color:var(--yellow);overflow-wrap:anywhere}
+pre{background:#060c22;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+pre code{color:var(--ink);overflow-wrap:normal}
+.table-wrap,table{display:block;overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+blockquote{margin:16px 0;padding:12px 16px;background:var(--panel);border-left:5px solid var(--teal);border-radius:8px}
+blockquote p{margin:0}
+.cta{background:var(--blue);border-radius:16px;padding:20px 22px;margin-top:40px}
+.cta h2{margin:0 0 6px}
+.cta p{margin:0 0 12px}
+.cta a{display:inline-flex;align-items:center;min-height:44px;background:var(--yellow);color:#0b1433;font-weight:700;text-decoration:none;border-radius:10px;padding:0 18px;margin:4px 8px 0 0}
+footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav class="band top" aria-label="Site">
+  <div class="wrap">
+    <a class="home" href="{{ '/' | relative_url }}">INA229 tools</a>
+    <a href="{{ '/' | relative_url }}">Calculator</a>
+    <a href="{{ '/ina229-esp32-wiring/' | relative_url }}">Wiring</a>
+    <a href="{{ '/ina229-shunt-resistor-selection/' | relative_url }}">Shunt</a>
+    <a href="{{ '/ina228-ina229-current-reading-wrong/' | relative_url }}">Troubleshooting</a>
+    <a href="{{ '/ina229-battery-energy-charge/' | relative_url }}">Energy and charge</a>
+    <a href="{{ '/ina229-arduino-library-comparison/' | relative_url }}">Libraries</a>
+  </div>
+</nav>
+<main class="band">
+  <article class="wrap">
+    <h1>{{ page.title }}</h1>
+    {{ content }}
+    <aside class="cta">
+      <h2>INA229_SPI_Driver</h2>
+      <p>An open-source C++17 driver for the INA229: signed current, power, energy and charge, configuration checks at startup and automatic recovery after a reset. MIT licensed.</p>
+      <a href="https://github.com/wonderful123/INA229-SPI-Driver">Get it on GitHub</a><a href="{{ '/' | relative_url }}">Open the shunt calculator</a>
+    </aside>
+  </article>
+</main>
+<footer class="band">
+  <div class="wrap">Independent project, not affiliated with Texas Instruments. Equations from the TI INA229 (SLYS023A) and INA228 (SLYS021A) datasheets.</div>
+</footer>
+</body>
+</html>
