@@ -1,0 +1,55 @@
+name: Hardware report
+description: Tell us how the driver behaved on a real INA229, good or bad.
+title: "Hardware report: <board>, <shunt>"
+labels: ["hardware report"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for testing on real hardware. Reports that everything works are just as useful as problems.
+  - type: input
+    id: board
+    attributes:
+      label: Board and core
+      placeholder: ESP32 Dev Module, Espressif Arduino core 3.3.12
+    validations:
+      required: true
+  - type: input
+    id: module
+    attributes:
+      label: INA229 module and shunt
+      placeholder: "Breakout from <seller>, 2 mΩ shunt (R002)"
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: DriverConfig settings
+      description: shuntResistor, maxExpectedCurrent, range and anything else you changed.
+      render: cpp
+    validations:
+      required: true
+  - type: textarea
+    id: readings
+    attributes:
+      label: Readings compared with a meter
+      description: A few currents and voltages from the driver next to what a multimeter showed.
+      placeholder: |
+        Driver 12.01 V / meter 12.00 V
+        Driver 1.003 A / meter 1.00 A
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall
+      options:
+        - Worked as expected
+        - Mostly worked, with the notes below
+        - Did not work
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Serial output, error messages, wiring photos, energy or charge results.

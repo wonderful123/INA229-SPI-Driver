@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Reading looks wrong? Try the troubleshooter first
+    url: https://wonderful123.github.io/INA229-SPI-Driver/#fix
+    about: Pick the symptom (always 0, 4× off, 16× too high…) to see the usual cause and fix.
+  - name: Questions and ideas
+    url: https://github.com/wonderful123/INA229-SPI-Driver/discussions
+    about: Ask how to use the driver, or suggest a feature.
