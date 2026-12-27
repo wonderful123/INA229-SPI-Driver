@@ -1,6 +1,6 @@
 ---
 title: INA228 / INA229 current reading wrong? Causes and fixes
-description: Why an INA228 or INA229 reports zero, 4× or 16× wrong, huge or negative current, and how to fix each case. Includes SHUNT_CAL, ADCRANGE, bit shifting and sign extension.
+description: Why an INA228 or INA229 reports zero, double, 4× or 16× wrong, huge or negative current, and how to fix each case. Includes SHUNT_CAL, ADCRANGE, bit shifting and sign extension.
 permalink: /ina228-ina229-current-reading-wrong/
 ---
 
@@ -25,6 +25,22 @@ SHUNT_CAL = 13107.2e6 × CURRENT_LSB × R_shunt   × 4 if ADCRANGE = 1
 ```
 
 Either the ×4 was left out after setting ADCRANGE = 1, or it was applied while CONFIG still has ADCRANGE = 0. A reset clears CONFIG back to ADCRANGE = 0 too, so a reading that becomes 4× off later points to a reset followed by rewriting SHUNT_CAL only. Read both registers back and compare them with the formula.
+
+## About 2× too high on a breakout board {#about-2-too-high-on-a-breakout-board}
+
+**The chip may be sensing more than the shunt.** If the sense connections meet the current path before the shunt's own pads, the copper in between adds to the resistance. A few milliohms of trace is a lot next to a 15 mΩ shunt.
+
+Owners of SparkFun's Qwiic INA228 board (SEN-31438) have reported this: readings near twice the real current, and an effective resistance of about 27 to 30 mΩ with a 15 mΩ shunt fitted. An INA237 board showed the same. SparkFun has said it looks like a real issue. See the [SparkFun forum thread](https://community.sparkfun.com/t/ina228-qwiic-sen-31438-current-reading-approximately-2x-actual-current/69882) for the measurements and any later fix.
+
+To tell this apart from a settings mistake, check that `VSHUNT ÷ R` agrees with the CURRENT reading. If both are wrong by the same factor, the registers are fine and the resistance isn't what you entered.
+
+To correct it:
+
+1. Put a meter in series and pass a steady current that's a good part of your normal range.
+2. Work out the effective resistance: `R_effective = R_entered × (chip reading ÷ meter reading)`. A 15 mΩ setting that reads 3.6 A when the meter says 2.0 A gives 27 mΩ.
+3. Use that value as the shunt resistance, and check a second, different current.
+
+Do this for each board. Copper changes by about 0.4 % per °C, so a reading corrected this way drifts more with temperature than one taken from the shunt's own pads.
 
 ## Current is 16× too high
 

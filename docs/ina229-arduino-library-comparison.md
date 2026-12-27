@@ -30,7 +30,7 @@ There are a few good ways to drive an INA229. Which is best depends mostly on yo
 | Tests | 117 native unit tests with sanitizers in CI | arduino_ci test runner in CI |
 | Licence | MIT | MIT |
 
-INA229_SPI_Driver's README says physical-device timing and accuracy haven't been verified yet, and Rob Tillaart's README marks its wiring diagrams as not tested with hardware. Check readings against a meter for your setup either way, and report what you find.
+Rob Tillaart's README says his library is confirmed to work. INA229_SPI_Driver's core has been run with physical INA229s on a WCH CH582F, but its ESP32 and Pico builds have only been compiled and unit tested, and it has no published accuracy figures yet. If you need something proven on an Arduino board today, choose his. Check readings against a meter for your setup either way, and report what you find.
 
 ## Non-Arduino options
 
