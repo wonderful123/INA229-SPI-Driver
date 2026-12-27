@@ -74,9 +74,8 @@ Guides: [choosing a shunt](https://wonderful123.github.io/INA229-SPI-Driver/ina2
 [INA229 libraries compared](https://wonderful123.github.io/INA229-SPI-Driver/ina229-arduino-library-comparison/)
 
 Using an **INA228**? It's the I²C version and needs a different library, such
-as Adafruit_INA228; the setup helper writes the code for it. On an Arduino Uno
-or Mega, use [Rob Tillaart's INA229](https://github.com/RobTillaart/INA229):
-this library needs C++17.
+as Adafruit_INA228; the setup helper writes the code for it. Classic
+Arduino Uno and Mega boards aren't supported, because this library needs C++17.
 
 ## Install
 
@@ -252,10 +251,12 @@ ctest --test-dir build --output-on-failure
 CI also compiles every example for ESP8266, Arduino UNO R4 Minima, Teensy 4.1
 and STM32 Nucleo F411RE, but those boards aren't declared as supported yet.
 
-**Hardware status:** the portable core has been run with physical INA229s on a
-WCH CH582F, through a custom `ISPI` adapter. The ESP32 and Raspberry Pi Pico
-builds are covered by compile and unit tests only, and no accuracy figures
-against a meter are published yet. If you run it on real hardware, please
+**Hardware status:** tested with real INA229s on a WCH CH582F. The driver core
+is platform independent, so the same code runs on ESP32, Raspberry Pi Pico and
+any other C++17 target; only the SPI adapter changes. The included Arduino
+adapter is a thin wrapper around the standard SPI library and is covered by
+unit tests, but hasn't been run on a physical ESP32 or Pico yet. If you run it
+on either, please
 [open an issue](https://github.com/wonderful123/INA229-SPI-Driver/issues/new)
 with your board, shunt and how the readings compare with a meter, whether good
 or bad.

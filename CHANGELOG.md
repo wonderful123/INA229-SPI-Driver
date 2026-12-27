@@ -9,10 +9,9 @@ Documentation only. The driver code is unchanged.
   limit (±5 A), and says which one stops the readings.
 - Explain breakout boards that read about twice the real current, and how to
   correct for them.
-- Update the hardware status: the core has been run with physical INA229s on a
-  WCH CH582F. The ESP32 and Pico builds are compile and unit tested only.
-- State in the library comparison that Rob Tillaart's INA229 library is
-  confirmed to work.
+- Update the hardware status: tested with real INA229s on a WCH CH582F. The
+  Arduino SPI adapter is unit tested but not yet run on a physical ESP32 or Pico.
+- Simplify the library comparison and board support notes.
 
 ## 1.1.0 — 2026-12-28
 
