@@ -14,6 +14,8 @@ R_shunt ≤ V_full_scale / I_max
 
 TI's own example: 10 A on the ±163.84 mV range allows at most 16.38 mΩ, so they choose the nearest standard value below it, **16.2 mΩ**. Leave 10–20 % headroom if your peaks aren't well known. Above full scale the ADC clips and every reading based on current is wrong.
 
+The shunt is only one of two limits. The maximum current you calibrate for sets `CURRENT_LSB = I_max / 2^19`, and the CURRENT register tops out at ±I_max, so you can read up to the **smaller** of `V_full_scale / R` and that I_max. With 15 mΩ and I_max = 5 A, the shunt allows ±10.9 A but readings stop at ±5 A: above that the chip's maths overflows (MATHOF) and current, power, energy and charge won't read correctly. Set I_max to your real peak, start-up surges included.
+
 ## Why bigger is more accurate
 
 The chip's shunt offset is at most **±1 µV**, and its gain error is at most **±0.05 %**. The offset is a fixed voltage, so the current error it causes is `1 µV / R`:

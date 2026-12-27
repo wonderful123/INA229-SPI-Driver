@@ -61,7 +61,7 @@ The numbers are illustrative. [Install](#install) · [Wiring](#wire-the-sensor) 
 
 ## Not sure about your shunt?
 
-<a href="https://wonderful123.github.io/INA229-SPI-Driver/"><img src="docs/assets/setup-helper.png" width="480" alt="The setup helper checking a 15 mΩ shunt from 10 mA to 5 A: worst-case error 0.72 % at 10 mA and 0.051 % at 5 A"></a>
+<a href="https://wonderful123.github.io/INA229-SPI-Driver/"><img src="docs/assets/setup-helper.png" width="480" alt="The setup helper checking a 15 mΩ shunt from 10 mA to 5 A: readings stop at the 5 A current limit (the shunt allows 10.9 A); worst-case error 0.72 % at 10 mA and 0.051 % at 5 A"></a>
 
 The free [**setup helper**](https://wonderful123.github.io/INA229-SPI-Driver/)
 tells you whether your shunt suits your currents, how accurate it is from

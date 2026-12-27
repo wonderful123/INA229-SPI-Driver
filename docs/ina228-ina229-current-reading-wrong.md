@@ -69,7 +69,7 @@ TI's FAQ also lists causes outside the registers: shunt tolerance larger than ex
 
 ## Current clips at a fixed value
 
-The shunt voltage is past full scale: ±163.84 mV (ADCRANGE 0) or ±40.96 mV (ADCRANGE 1). Use the wider range or a smaller shunt. The [shunt chooser]({{ '/#shunt' | relative_url }}) shows the headroom for each shunt.
+The shunt voltage is past full scale: ±163.84 mV (ADCRANGE 0) or ±40.96 mV (ADCRANGE 1). Use the wider range or a smaller shunt. If VSHUNT is still inside the range, the current is above the maximum used for CURRENT_LSB and SHUNT_CAL: see the MATHOF section above. The [shunt chooser]({{ '/#shunt' | relative_url }}) shows the headroom for each shunt.
 
 ## Reading jumps between two values
 

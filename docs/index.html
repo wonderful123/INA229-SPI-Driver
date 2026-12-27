@@ -54,7 +54,7 @@ details.more[open]{display:grid;gap:14px}
 .hero .lead{font:800 clamp(24px,3.4vw,34px)/1.15 "Red Hat Display",sans-serif}
 .hero .lead em{font-style:normal;color:var(--yellow)}
 .hero .sub{color:var(--dim);margin-top:8px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px;margin-top:16px}
 .fact{background:rgba(11,20,51,.6);border-radius:12px;padding:12px 14px}
 .fact b{display:block;font:700 21px "Red Hat Display",sans-serif}
 .fact span{color:var(--dim);font-size:14px;line-height:1.4;display:block;margin-top:2px}
@@ -252,7 +252,7 @@ footer{color:var(--dim);font-size:14px}
       <div>
         <h3>Limits and accuracy</h3>
         <ul>
-          <li>The shunt voltage must stay within ±163.84 mV, or ±40.96 mV on the narrow range, so the largest current is that voltage ÷ R.</li>
+          <li>The largest current you can read is the smaller of two limits. The CURRENT register is a signed 20-bit number in steps of CURRENT_LSB, so it tops out at the max current you set. The shunt voltage must also stay within ±163.84 mV, or ±40.96 mV on the narrow range, which allows up to that voltage ÷ R.</li>
           <li>Worst-case chip error = ±1 µV offset ÷ (R × I) + ±0.05 % gain. Typical figures are ±0.3 µV and ±0.01 %. The shunt's tolerance, noise, drift and wiring add to this.</li>
           <li>Heat in the shunt is I² × R; use a part rated for about twice that.</li>
           <li>The amp-hour counter rolls over after 2²⁰ s (about 12.1 days) at full-scale current, longer in proportion at lower currents.</li>
@@ -338,7 +338,7 @@ function evaluate(R, range, p) {
   const lsb = p.Imax / TWO19, calF = COEF * lsb * R * (range ? 4 : 1);
   return {
     R, range, lsb, calF, cal: Math.round(calF),
-    drop: p.Imax * R, use: p.Imax * R / VFS[range], maxA: VFS[range] / R,
+    drop: p.Imax * R, use: p.Imax * R / VFS[range], shuntA: VFS[range] / R, maxA: Math.min(VFS[range] / R, p.Imax),
     heat: p.Imax * p.Imax * R,
     eMin: err(R, p.Imin), eMax: err(R, p.Imax), eMinT: err(R, p.Imin, 1),
     charge: (2 ** 39) * lsb / p.Imin
@@ -406,11 +406,13 @@ function drawCheck() {
     <div class="lead">${!st.have ? `Use a <em>${ohm(s.R)}</em> shunt` : good ? `<em>${ohm(s.R)}</em> works for ${si(p.Imin,'A')} to ${si(p.Imax,'A')}` : s.tag === 'Your shunt' ? `<em>${ohm(s.R)}</em> needs attention` : `<em>${ohm(s.R)}</em> on the ${RANGE[s.range]} range`}</div>
     <div class="sub">${st.have && s.tag !== 'Your shunt' ? `Comparing a ${ohm(s.R)} alternative. <a href="#check" id="backOwn">Back to your shunt</a>. ` : ''}${!st.have ? `Suggested standard value, rated ${si(Math.max(0.25, Number((s.heat * 2).toPrecision(2))),'W',2)} or more. ` : ''}Input range ${RANGE[s.range]}${p.rSel === 'a' ? ', chosen automatically' : ''}.</div>
     <div class="facts">
-      <div class="fact"><b>±${si(s.maxA,'A')}</b><span>Largest current it can read</span></div>
+      <div class="fact"><b>±${si(p.Imax,'A')}</b><span>Configured current limit (your largest current)</span></div>
+      <div class="fact"><b${s.shuntA < p.Imax ? ' style="color:#ffb4a6"' : ''}>±${si(s.shuntA,'A')}</b><span>Shunt input limit (${RANGE[s.range].replace('±', '')} ÷ ${ohm(s.R)})</span></div>
       <div class="fact"><b>±${pct(s.eMin)}</b><span>Worst-case chip error at ${si(p.Imin,'A')}</span></div>
       <div class="fact"><b>±${pct(s.eMax)}</b><span>Worst-case chip error at ${si(p.Imax,'A')}</span></div>
       <div class="fact"><b>${si(s.heat,'W')}</b><span>Shunt heat at ${si(p.Imax,'A')}</span></div>
     </div>
+    <p class="warn" style="margin:12px 0 0;max-width:none">Readings stop at <b style="display:inline">±${si(s.maxA,'A')}</b>, the smaller of the two limits.${s.shuntA < p.Imax ? ` Above ±${si(s.shuntA,'A')} the shunt voltage passes the input range and readings clip.` : ''} Peaks above ±${si(p.Imax,'A')} won't read correctly: the chip's maths overflows (MATHOF) and current, power, energy and charge can show 0 or a stuck maximum. Include start-up surges in your largest current${s.shuntA > p.Imax * 1.05 ? `; this shunt allows up to ±${si(s.shuntA,'A')}` : ''}.</p>
     <ul class="issues">${good ? `<li class="ok"><b>No problems for these currents.</b>Readings step in ${si(s.lsb,'A')}. Add your shunt's ±${p.tol} % tolerance unless you calibrate it against a meter. The amp-hour counter runs ${dur(s.charge)} at ${si(p.Imin,'A')} before rolling over.</li>` : issues.map(([t, d]) => `<li><b>${esc(t)}</b>${esc(d)}</li>`).join('')}</ul>`;
   const back = $('backOwn'); if (back) back.addEventListener('click', e => { e.preventDefault(); st.pick = null; drawCheck(); });
 
@@ -418,7 +420,7 @@ function drawCheck() {
   drawCode(p, s);
   $('alts').innerHTML = alts.length ? alts.map(c => {
     const k = c.R + '/' + c.range, on = (s.R + '/' + s.range) === k && s.tag !== 'Your shunt';
-    return `<button type="button" class="row" data-k="${k}" aria-pressed="${on}"><span class="r">${ohm(c.R)}</span><span class="note" style="grid-column:auto">${esc(c.tag)}</span><em>±${pct(c.eMin)} at ${si(p.Imin,'A')} · ${si(c.heat,'W',2)}</em><span class="note">${RANGE[c.range]} range · reads up to ${si(c.maxA,'A')}</span></button>`;
+    return `<button type="button" class="row" data-k="${k}" aria-pressed="${on}"><span class="r">${ohm(c.R)}</span><span class="note" style="grid-column:auto">${esc(c.tag)}</span><em>±${pct(c.eMin)} at ${si(p.Imin,'A')} · ${si(c.heat,'W',2)}</em><span class="note">${RANGE[c.range]} range · shunt input limit ±${si(c.shuntA,'A')}</span></button>`;
   }).join('') : '<p class="muted">No standard value fits.</p>';
 }
 $('alts').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) { st.pick = b.dataset.k; drawCheck(); } });
@@ -429,7 +431,7 @@ function drawChart(p, s, own, alts) {
   lastChart = [p, s, own, alts];
   const svg = $('chart'), W = svg.clientWidth || 600, H = svg.clientHeight || 300;
   const m = { l: 52, r: 16, t: 14, b: 38 };
-  const x0 = Math.log10(Math.max(p.Imin / 3, p.Imax / 1e5)), x1 = Math.log10(p.Imax * 2);
+  const x0 = Math.log10(Math.max(p.Imin / 3, p.Imax / 1e5)), x1 = Math.log10(Math.min(Math.max(p.Imax * 2, s.shuntA * 1.4), p.Imax * 20));
   const y0 = Math.log10(0.0001), y1 = Math.log10(1);
   const X = i => m.l + (Math.log10(i) - x0) / (x1 - x0) * (W - m.l - m.r);
   const Y = e => m.t + (1 - (Math.log10(Math.min(Math.max(e, 0.0001), 1)) - y0) / (y1 - y0)) * (H - m.t - m.b);
@@ -448,7 +450,13 @@ function drawChart(p, s, own, alts) {
   others.slice(0, 4).forEach(c => { g += `<polyline points="${line(c)}" fill="none" stroke="var(--line)" stroke-width="2"/>`; });
   g += `<polyline points="${line(s, 1)}" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="5 4"/>`;
   g += `<polyline points="${line(s)}" fill="none" stroke="var(--yellow)" stroke-width="3"/>`;
-  if (s.maxA < 10 ** x1) g += `<line x1="${X(s.maxA)}" x2="${X(s.maxA)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--red)" stroke-width="2"/><text x="${X(s.maxA) - 6}" y="${H - m.b - 8}" text-anchor="end" style="fill:#ffb4a6">clips</text>`;
+  const near = Math.abs(Math.log10(s.shuntA / p.Imax)) < 0.03;
+  const limit = (i, label, stop) => { if (i < 10 ** x1) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H - m.b}" stroke="${stop ? 'var(--red)' : 'var(--dim)'}" stroke-width="2"${stop ? '' : ' stroke-dasharray="3 4"'}/><text x="${X(i) - 6}" y="${stop ? H - m.b - 8 : m.t + 34}" text-anchor="end" style="fill:${stop ? '#ffb4a6' : 'var(--dim)'}">${label}</text>`; };
+  if (near) limit(s.maxA, 'both limits: readings stop', 1);
+  else {
+    limit(p.Imax, p.Imax <= s.shuntA ? 'current limit: readings stop' : 'current limit', p.Imax <= s.shuntA);
+    limit(s.shuntA, s.shuntA < p.Imax ? 'shunt limit: readings stop' : 'shunt limit', s.shuntA < p.Imax);
+  }
   for (const i of [p.Imin, p.Imax]) if (i <= s.maxA) { const e = err(s.R, i); g += `<circle cx="${X(i)}" cy="${Y(e)}" r="5" fill="var(--yellow)"/><text x="${X(i) + (i === p.Imax ? -8 : 8)}" y="${Y(e) - 10}" text-anchor="${i === p.Imax ? 'end' : 'start'}" style="fill:var(--ink)">±${pct(e)}</text>`; }
   g += `<text x="${(W + m.l) / 2}" y="${H - 4}" text-anchor="middle">current (log scale)</text>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
