@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+Documentation only. The driver code is unchanged.
+
+- Fix the setup helper's largest current. It showed only the shunt's input
+  limit (±10.9 A in the example); it now shows that and the configured current
+  limit (±5 A), and says which one stops the readings.
+- Explain breakout boards that read about twice the real current, and how to
+  correct for them.
+- Update the hardware status: the core has been run with physical INA229s on a
+  WCH CH582F. The ESP32 and Pico builds are compile and unit tested only.
+- State in the library comparison that Rob Tillaart's INA229 library is
+  confirmed to work.
+
 ## 1.1.0 — 2026-12-28
 
 Documentation, discoverability and build coverage. The driver code is unchanged.

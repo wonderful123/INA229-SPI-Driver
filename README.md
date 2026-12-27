@@ -252,9 +252,10 @@ ctest --test-dir build --output-on-failure
 CI also compiles every example for ESP8266, Arduino UNO R4 Minima, Teensy 4.1
 and STM32 Nucleo F411RE, but those boards aren't declared as supported yet.
 
-**Hardware status:** all of this is build and unit-test coverage. Timing and
-measurement accuracy haven't yet been verified on a physical INA229. If you
-run it on real hardware, please
+**Hardware status:** the portable core has been run with physical INA229s on a
+WCH CH582F, through a custom `ISPI` adapter. The ESP32 and Raspberry Pi Pico
+builds are covered by compile and unit tests only, and no accuracy figures
+against a meter are published yet. If you run it on real hardware, please
 [open an issue](https://github.com/wonderful123/INA229-SPI-Driver/issues/new)
 with your board, shunt and how the readings compare with a meter, whether good
 or bad.
