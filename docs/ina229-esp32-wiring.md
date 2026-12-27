@@ -80,6 +80,6 @@ void loop() {
 
 - **Communication error / ID mismatch:** check MISO and MOSI aren't swapped, that CS goes to the pin you passed, and that VS and GND are connected. A floating MISO often reads as 0x0000 or 0xFFFF.
 - **Voltage right, current zero:** SHUNT_CAL is zero or the shunt isn't between IN+ and IN−. The driver writes SHUNT_CAL for you, so check the shunt wiring.
-- **Current off by a fixed factor:** the shunt value in the code is wrong (2 mΩ is `0.002`, not `2`). Use the [troubleshooting page]({{ '/ina228-ina229-current-reading-wrong/' | relative_url }}) or the calculator's [Fix a wrong reading]({{ '/#fix' | relative_url }}) tab.
+- **Current off by a fixed factor:** the shunt value in the code is wrong (2 mΩ is `0.002`, not `2`). Use the [troubleshooting page]({{ '/ina228-ina229-current-reading-wrong/' | relative_url }}) or the setup helper's [Fix a wrong reading]({{ '/#fix' | relative_url }}) page.
 
-Not sure what shunt to use? The [shunt calculator]({{ '/' | relative_url }}) suggests standard values and the right ADC range for your current.
+Not sure what values to use? [Set up my board]({{ '/#setup' | relative_url }}) works them out from your shunt, and the [shunt chooser]({{ '/#shunt' | relative_url }}) suggests one if you don't have it yet.

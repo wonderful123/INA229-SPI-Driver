@@ -40,6 +40,6 @@ INA229_SPI_Driver's README says physical-device timing and accuracy haven't been
 
 ## The same math underneath
 
-Whichever library you use, it writes the same SHUNT_CAL value: `13107.2e6 × CURRENT_LSB × R_shunt`, ×4 for ADCRANGE = 1. Use the [calculator]({{ '/' | relative_url }}) to check a library's numbers, or [troubleshooting]({{ '/ina228-ina229-current-reading-wrong/' | relative_url }}) if a reading looks wrong.
+Whichever library you use, it writes the same SHUNT_CAL value: `13107.2e6 × CURRENT_LSB × R_shunt`, ×4 for ADCRANGE = 1. Use the [setup helper]({{ '/#setup' | relative_url }}) to check a library's numbers, or [troubleshooting]({{ '/ina228-ina229-current-reading-wrong/' | relative_url }}) if a reading looks wrong.
 
 *Compared against RobTillaart/INA229 0.6.1. Corrections are welcome as a GitHub issue.*

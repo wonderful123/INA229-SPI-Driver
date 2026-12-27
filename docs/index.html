@@ -7,135 +7,199 @@ sitemap: true
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>INA228/INA229 shunt calculator</title>
-<meta name="claude:search" content="A free calculator for the TI INA228 and INA229 power monitors. Choose a shunt resistor and ADC range, work out CURRENT_LSB and SHUNT_CAL, and diagnose a current reading that is wrong by entering raw register values. A navy engineering tool with three tabs, like a datasheet design worksheet.">
-<meta name="description" content="Free INA228 / INA229 calculator: pick a shunt resistor and ADCRANGE, get CURRENT_LSB and SHUNT_CAL, accuracy at low current, energy and charge rollover time, and find why your current reading is wrong.">
+<title>INA228 and INA229 setup helper</title>
+<meta name="claude:search" content="A free helper for the TI INA228 and INA229 current and power sensors. Enter your shunt resistor and maximum current to get the settings for your code, choose a shunt for a new design, or find out why a current reading is wrong. A navy engineering tool with three plain-language tasks, like a datasheet design worksheet.">
+<meta name="description" content="Free INA228 / INA229 helper: get the settings for your code from your shunt and max current, choose a shunt resistor, and find out why your current reading is wrong. SHUNT_CAL and CURRENT_LSB worked out for you.">
 <link rel="canonical" href="https://wonderful123.github.io/INA229-SPI-Driver/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1433;--panel:#121d47;--line:#26357a;--ink:#eef1ff;--dim:#aab3dc;--blue:#3b4fd8;--teal:#4fc1c6;--yellow:#f7e463;--red:#e8452c}
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d47;--line:#26357a;--ink:#eef1ff;--dim:#b3bbe0;--blue:#3b4fd8;--teal:#4fc1c6;--yellow:#f7e463;--red:#e8452c}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,5vw,50px);font-weight:800}
-h2{font-size:clamp(24px,3vw,34px);font-weight:800;margin-bottom:14px}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:10px}
 h3{font-size:19px;font-weight:700;margin:22px 0 8px}
-p{margin:0 0 12px;max-width:70ch}
+p{margin:0 0 12px;max-width:68ch}
 a{color:var(--teal)}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-header p{color:var(--dim);margin:10px 0 0}
-.chip{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
-.chip button,nav a{font:600 15px "Red Hat Text",sans-serif;border:0;border-radius:9px;min-height:44px;padding:0 16px;cursor:pointer;background:none;color:var(--dim)}
-.chip button[aria-pressed=true]{background:var(--blue);color:#fff}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav a{display:flex;align-items:center;text-decoration:none;flex:none;border-radius:0;border-bottom:3px solid transparent}
-nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--yellow)}
-.tool{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
-@media(max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}}
-form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
-label{display:grid;gap:5px;font-weight:500;font-size:15px}
-label small{color:var(--dim);font-weight:400;font-size:13px}
-input,select{font:16px "Red Hat Mono",ui-monospace,monospace;}select{font-family:"Red Hat Text",sans-serif}input,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
-fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
-legend{font-weight:700;margin-bottom:6px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+header p{color:var(--dim);margin:12px 0 0;font-size:17px}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:22px}
+.tasks a{display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 18px;min-height:44px}
+.tasks a b{font:800 20px "Red Hat Display",sans-serif}
+.tasks a span{color:var(--dim);font-size:15px}
+.tasks a[aria-current=page]{border-color:var(--yellow);background:#1a2766}
+.tool{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:840px){.tool{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:16px}
+label,.lbl{display:grid;gap:5px;font-weight:700;font-size:15px}
+label small,.hint{color:var(--dim);font-weight:400;font-size:14px;line-height:1.45}
+input,select{font:16px "Red Hat Text",system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+input{font-family:"Red Hat Mono",ui-monospace,monospace}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.or{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.or i{font-style:normal;color:var(--dim);padding-bottom:12px}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:5px}
+.seg button{flex:1;font:600 15px "Red Hat Text",sans-serif;border:0;border-radius:9px;min-height:40px;cursor:pointer;background:none;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.step{font:700 13px "Red Hat Text",sans-serif;color:var(--yellow);margin-bottom:2px}
+details.more{border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;color:var(--teal);font-weight:600;min-height:32px}
+details.more[open]{display:grid;gap:14px}
 .out{display:grid;gap:18px}
-.hero{background:linear-gradient(135deg,#1a2766,#121d47);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
-.hero .big{font:800 clamp(30px,5vw,48px)/1.05 "Red Hat Display",sans-serif;color:var(--yellow)}
-.hero .sub{color:var(--dim);margin-top:6px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
-.stat{background:rgba(11,20,51,.6);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font:700 20px "Red Hat Display",sans-serif}
-.stat span{color:var(--dim);font-size:13px}
+.hero{background:linear-gradient(135deg,#1a2766,#121d47);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
+.hero .lead{font:800 clamp(24px,3.6vw,36px)/1.15 "Red Hat Display",sans-serif}
+.hero .lead em{font-style:normal;color:var(--yellow)}
+.hero .sub{color:var(--dim);margin-top:8px;max-width:68ch}
+.hero .bad{color:#ffb4a6}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:18px}
+.fact{background:rgba(11,20,51,.6);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font:700 20px "Red Hat Display",sans-serif}
+.fact span{color:var(--dim);font-size:14px;line-height:1.4;display:block;margin-top:2px}
 .rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:start;color:inherit;font:inherit;width:100%}
+.row{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:start;color:inherit;font:inherit;width:100%}
 .row[aria-pressed=true]{border-color:var(--yellow)}
 .row .r{font:700 17px "Red Hat Display",sans-serif}
 .row .meter{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
 .row .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal))}
 .row .meter i.hot{background:linear-gradient(90deg,var(--yellow),var(--red))}
-.row .note{grid-column:1/-1;color:var(--dim);font-size:13px}
+.row .note{grid-column:1/-1;color:var(--dim);font-size:14px}
 .row em{font-style:normal;color:var(--dim);font-size:14px;white-space:nowrap}
+.code{display:grid;gap:8px}
+.code .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.code h3{margin:0}
+.code button{font:600 14px "Red Hat Text",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:9px;min-height:44px;padding:0 16px;cursor:pointer}
+pre{background:#060c22;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;font:14px/1.5 "Red Hat Mono",ui-monospace,monospace;overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:14px}
+code{font:14px "Red Hat Mono",monospace;color:var(--yellow);overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.sym{display:grid;gap:8px}
+.sym details{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.sym summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
+.sym details[open] summary{border-bottom:1px solid var(--line)}
+.sym .body{padding:12px 16px 4px}
 .finds{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .finds li{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:12px;padding:12px 14px}
 .finds li.bad{border-left-color:var(--red)}
 .finds li.warn{border-left-color:var(--yellow)}
 .finds b{display:block;margin-bottom:2px}
-pre{background:#060c22;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;font:14px/1.5 "Red Hat Mono",ui-monospace,monospace;overflow-x:auto}
-.code{display:grid;gap:8px}
-.code div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.code button{font:600 14px "Red Hat Text",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:9px;min-height:44px;padding:0 16px;cursor:pointer}
-table{border-collapse:collapse;width:100%}
-td,th{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--dim);font-weight:500;font-size:14px}
-td code,p code,li code{font:14px "Red Hat Mono",monospace;color:var(--yellow)}
-.scroll{overflow-x:auto}
+.adv{background:#0f1a40;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:22px}
 .ref{background:#0f1a40;border-top:1px solid var(--line)}
 .ref .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 40px}
 .ref ul{padding-left:20px;margin:0 0 12px}
 .ref li{margin-bottom:6px}
-.lib{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;background:var(--blue);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.lib{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;background:var(--blue);border-radius:16px;padding:clamp(16px,3vw,26px)}
 .lib a.go{background:var(--yellow);color:#0b1433;font-weight:700;text-decoration:none;border-radius:10px;padding:12px 18px;min-height:44px;display:inline-flex;align-items:center}
 .lib p{margin:6px 0 0}
 footer{color:var(--dim);font-size:14px}
-[hidden]{display:none!important}
 .muted{color:var(--dim);font-size:14px}
-@media(max-width:600px){table{font-size:14px}.row{grid-template-columns:minmax(0,1fr) auto}.row .meter{grid-column:1/-1;order:3}}
+[hidden]{display:none!important}
+@media(max-width:600px){.tasks{gap:8px}.tasks a{padding:12px 14px}.tasks a b{font-size:18px}.row{grid-template-columns:minmax(0,1fr) auto}.row .meter{grid-column:1/-1;order:3}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<header class="band">
+<header class="band" style="padding-bottom:8px">
   <div class="wrap">
-    <div>
-      <h1>INA228 / INA229 shunt calculator</h1>
-      <p>Choose a shunt, get CURRENT_LSB and SHUNT_CAL, and find out why a current reading is wrong. Every formula comes from the TI datasheet; nothing leaves your browser.</p>
-    </div>
-    <div class="chip" role="group" aria-label="Chip">
-      <button type="button" id="chip229" aria-pressed="true">INA229 · SPI</button>
-      <button type="button" id="chip228" aria-pressed="false">INA228 · I²C</button>
-    </div>
+    <h1>INA228 and INA229 setup helper</h1>
+    <p>The TI INA228 (I²C) and INA229 (SPI) measure current from the tiny voltage across a low-value resistor called the <b>shunt</b>. To report amps they need settings worked out from that resistor, and getting them wrong is the usual reason readings come out wrong. What are you doing?</p>
+    <nav class="tasks" aria-label="Tasks">
+      <a href="#setup" id="tab-setup"><b>Set up my board</b><span>I have a sensor board or shunt. Give me the values to put in my code.</span></a>
+      <a href="#shunt" id="tab-shunt"><b>Choose a shunt</b><span>I'm designing a circuit and need to pick the resistor.</span></a>
+      <a href="#fix" id="tab-fix"><b>Fix a wrong reading</b><span>The current I read is zero, wrong or jumping around.</span></a>
+    </nav>
   </div>
 </header>
 
-<nav aria-label="Calculator sections">
-  <div class="wrap">
-    <a href="#shunt" id="tab-shunt">Choose a shunt</a>
-    <a href="#fix" id="tab-fix">Fix a wrong reading</a>
-    <a href="#code" id="tab-code">Registers and code</a>
-  </div>
-</nav>
-
 <main>
-<section class="band" id="view-shunt" aria-labelledby="tab-shunt">
+<section class="band" id="view-setup" aria-labelledby="tab-setup">
+  <div class="wrap tool">
+    <form id="fSetup">
+      <p class="muted" style="margin:0">Filled in with an example: a 15 mΩ shunt measuring up to 5 A.</p>
+      <div>
+        <div class="step">Step 1</div>
+        <label>Your shunt resistance (mΩ)
+          <small>It's the flat resistor wired between IN+ and IN−. A printed code like <code>R002</code> means 0.002 Ω = 2 mΩ; <code>R015</code> is 15 mΩ.</small>
+          <input id="uR" type="number" inputmode="decimal" step="any" min="0" value="15"></label>
+        <p class="hint" style="margin:10px 0 6px">Big bolt-on shunt? Enter its rating instead:</p>
+        <div class="or">
+          <label>Rated amps<input id="uA" type="number" inputmode="decimal" step="any" min="0" placeholder="100"></label>
+          <i>at</i>
+          <label>Rated mV<input id="uMv" type="number" inputmode="decimal" step="any" min="0" placeholder="75"></label>
+        </div>
+      </div>
+      <div>
+        <div class="step">Step 2</div>
+        <label>Most current you'll ever measure (A)<small>Include start-up surges and peaks. Setting it a little high costs a little resolution; setting it too low makes readings fail.</small>
+          <input id="uI" type="number" inputmode="decimal" step="any" min="0" value="5"></label>
+      </div>
+      <div>
+        <div class="step">Step 3</div>
+        <div class="lbl" id="uChipL">Which chip?</div>
+        <div class="seg" role="group" aria-labelledby="uChipL">
+          <button type="button" id="uChip229" aria-pressed="true">INA229 · SPI</button>
+          <button type="button" id="uChip228" aria-pressed="false">INA228 · I²C</button>
+        </div>
+      </div>
+      <details class="more">
+        <summary>More options</summary>
+        <label>Input range
+          <select id="uRange"><option value="a">Pick automatically</option><option value="0">±163.84 mV (ADCRANGE 0)</option><option value="1">±40.96 mV (ADCRANGE 1)</option></select></label>
+        <label>Shunt temperature coefficient (ppm/°C)<small>From the shunt's datasheet. Leave empty to skip temperature compensation.</small>
+          <input id="uTc" type="number" inputmode="decimal" step="any" min="0" max="16383" placeholder="50"></label>
+      </details>
+    </form>
+    <div class="out">
+      <div class="hero" id="uHero" aria-live="polite"></div>
+      <div class="code">
+        <div class="bar"><h3 id="uCodeTitle">Code for INA229_SPI_Driver</h3><button type="button" id="uCopy1">Copy</button></div>
+        <pre id="uCode"></pre>
+      </div>
+      <details class="more">
+        <summary>Register values, for your own driver or another library</summary>
+        <p class="muted" style="margin:0">Write these after every power-up or reset: the chip forgets them.</p>
+        <div class="scroll"><table id="uTable"><thead><tr><th>Register</th><th>Value</th><th>What it does</th></tr></thead><tbody></tbody></table></div>
+        <div class="code">
+          <div class="bar"><h3>Converting raw readings</h3><button type="button" id="uCopy2">Copy</button></div>
+          <pre id="uRaw"></pre>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="view-shunt" aria-labelledby="tab-shunt" hidden>
   <div class="wrap tool">
     <form id="fShunt">
-      <label>Maximum current (A)<small>The largest current you need to read, peaks included.</small>
+      <p class="hint" style="margin:0">Tell us about the circuit and we'll suggest standard shunt values. The trade-off: a bigger resistor reads small currents more accurately but gets hotter. Filled in with an example: a 24 V system drawing 2 A, with 20 A peaks.</p>
+      <label>Most current you'll ever measure (A)<small>Peaks included.</small>
         <input id="sImax" type="number" inputmode="decimal" step="any" min="0" value="20"></label>
-      <label>Typical current (A)<small>Sets the accuracy and rollover figures.</small>
+      <label>Current it usually runs at (A)<small>Accuracy and counter figures are worked out at this current, such as a battery's normal draw.</small>
         <input id="sItyp" type="number" inputmode="decimal" step="any" min="0" value="2"></label>
-      <label>Bus voltage (V)<small>0 to 85 V.</small>
+      <label>Voltage of the circuit (V)<small>The battery or supply being measured, 0 to 85 V.</small>
         <input id="sVbus" type="number" inputmode="decimal" step="any" min="0" max="85" value="24"></label>
-      <div class="pair">
-        <label>Headroom (%)<input id="sHead" type="number" step="any" min="0" max="90" value="10"></label>
-        <label>Shunt tolerance (%)<input id="sTol" type="number" step="any" min="0" value="1"></label>
-      </div>
-      <label>Your own shunt (mΩ), optional<small>A shunt marked 100 A / 75 mV is 0.75 mΩ.</small>
-        <input id="sOwn" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 0.75"></label>
+      <details class="more">
+        <summary>More options</summary>
+        <div class="pair">
+          <label>Safety margin (%)<small>Unused range above max</small><input id="sHead" type="number" step="any" min="0" max="90" value="10"></label>
+          <label>Shunt tolerance (%)<small>From its datasheet</small><input id="sTol" type="number" step="any" min="0" value="1"></label>
+        </div>
+        <label>Compare a shunt you already have (mΩ)<input id="sOwn" type="number" inputmode="decimal" step="any" min="0" placeholder="0.75"></label>
+      </details>
     </form>
     <div class="out">
       <div class="hero" id="sHero" aria-live="polite"></div>
       <div>
-        <h3>Candidates</h3>
-        <p class="muted">Bars show the shunt voltage at maximum current against the full-scale range. Pick one to see its details above.</p>
+        <h3>All suggestions</h3>
+        <p class="muted">The bar shows how much of the chip's input range each shunt uses at your maximum current. Fuller is more accurate; past the end it clips. Pick one to see its details.</p>
         <div class="rows" id="sRows"></div>
       </div>
     </div>
@@ -143,61 +207,38 @@ footer{color:var(--dim);font-size:14px}
 </section>
 
 <section class="band" id="view-fix" aria-labelledby="tab-fix" hidden>
-  <div class="wrap tool">
-    <form id="fFix">
-      <p class="muted" style="margin:0">Filled in with an example: a ±40.96 mV setup whose SHUNT_CAL wasn't multiplied by 4. Replace it with your own values.</p>
-      <fieldset>
-        <legend>What you configured</legend>
-        <label>Shunt resistance (mΩ)<input id="xR" type="number" inputmode="decimal" step="any" min="0" value="2"></label>
-        <label>CURRENT_LSB in your code (µA)<small>Or the max current you divided by 2¹⁹; enter that in the next box instead.</small>
-          <input id="xLsb" type="number" inputmode="decimal" step="any" min="0" value="19.073486"></label>
-        <label>…or max expected current (A)<small>Leave empty to use CURRENT_LSB above.</small>
-          <input id="xImax" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10"></label>
-        <div class="pair">
-          <label>CONFIG<small>hex or decimal</small><input id="xCfg" value="0x0010" spellcheck="false"></label>
-          <label>SHUNT_CAL<small>hex or decimal</small><input id="xCal" value="500" spellcheck="false"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>What you read back</legend>
-        <label>Raw values are
-          <select id="xFmt"><option value="24">24-bit words as read (data in bits 23–4)</option><option value="20">already shifted right by 4</option></select></label>
-        <div class="pair">
-          <label>VSHUNT raw<input id="xVsh" value="0x0C3500" spellcheck="false"></label>
-          <label>CURRENT raw<input id="xCur" value="0x030D40" spellcheck="false"></label>
-        </div>
-        <label>Current your code prints (A), optional<input id="xShown" type="number" step="any" placeholder="e.g. 0.931"></label>
-        <label>Current on a meter (A), optional<input id="xMeter" type="number" step="any" placeholder="e.g. 3.73"></label>
-      </fieldset>
-    </form>
-    <div class="out">
-      <div class="hero" id="xHero" aria-live="polite"></div>
-      <div>
-        <h3>What we found</h3>
-        <ul class="finds" id="xFinds"></ul>
-      </div>
-    </div>
-  </div>
-</section>
+  <div class="wrap">
+    <h2>What are you seeing?</h2>
+    <p class="muted">Open the one that matches. If the bus voltage reads correctly, the chip is wired and talking, and the problem is in the current settings.</p>
+    <div class="sym" id="symList"></div>
 
-<section class="band" id="view-code" aria-labelledby="tab-code" hidden>
-  <div class="wrap tool">
-    <form id="fCode">
-      <label>Shunt resistance (mΩ)<input id="cR" type="number" inputmode="decimal" step="any" min="0" value="2"></label>
-      <label>Maximum expected current (A)<input id="cImax" type="number" inputmode="decimal" step="any" min="0" value="40"></label>
-      <label>ADC range
-        <select id="cRange"><option value="0">ADCRANGE = 0 · ±163.84 mV</option><option value="1">ADCRANGE = 1 · ±40.96 mV</option></select></label>
-      <label>Shunt tempco (ppm/°C), optional<small>Turns on temperature compensation.</small>
-        <input id="cTc" type="number" inputmode="decimal" step="any" min="0" max="16383" placeholder="e.g. 50"></label>
-    </form>
-    <div class="out">
-      <div class="hero" id="cHero" aria-live="polite"></div>
-      <div class="scroll"><table id="cTable"><thead><tr><th>Register</th><th>Value</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
-      <div class="code">
-        <div><h3 id="cLibTitle">Using INA229_SPI_Driver</h3><button type="button" id="cCopy1">Copy</button></div>
-        <pre id="cLib"></pre>
-        <div><h3>Any driver: writes and conversions</h3><button type="button" id="cCopy2">Copy</button></div>
-        <pre id="cRaw"></pre>
+    <div class="adv">
+      <h2 style="font-size:24px">Still stuck? Check your register values</h2>
+      <p class="muted">Read these registers from the chip and paste them in. The real current is worked out from the shunt voltage, which doesn't depend on your settings, and compared with what the chip and your code report. Filled in with an example where SHUNT_CAL wasn't multiplied by 4 for the ±40.96 mV range; add CURRENT if you have it.</p>
+      <div class="tool">
+        <form id="fFix">
+          <label>Shunt resistance (mΩ)<input id="xR" type="number" inputmode="decimal" step="any" min="0" value="2"></label>
+          <label>Max current your code was set up for (A)<input id="xImax" type="number" inputmode="decimal" step="any" min="0" value="10"></label>
+          <div class="pair">
+            <label>CONFIG (0x00)<small>hex or decimal</small><input id="xCfg" value="0x0010" spellcheck="false"></label>
+            <label>SHUNT_CAL (0x02)<small>hex or decimal</small><input id="xCal" value="500" spellcheck="false"></label>
+          </div>
+          <div class="pair">
+            <label>VSHUNT (0x04)<small>raw 24-bit</small><input id="xVsh" value="0x0C3500" spellcheck="false"></label>
+            <label>CURRENT (0x07)<small>raw 24-bit</small><input id="xCur" placeholder="0x0F4240" spellcheck="false"></label>
+          </div>
+          <details class="more">
+            <summary>More options</summary>
+            <label>Raw values are
+              <select id="xFmt"><option value="24">24-bit words as read (data in bits 23–4)</option><option value="20">already shifted right by 4</option></select></label>
+            <label>Current your code prints (A)<input id="xShown" type="number" step="any" placeholder="0.931"></label>
+            <label>Current on a multimeter (A)<input id="xMeter" type="number" step="any" placeholder="3.73"></label>
+          </details>
+        </form>
+        <div class="out">
+          <div class="hero" id="xHero" aria-live="polite"></div>
+          <ul class="finds" id="xFinds"></ul>
+        </div>
       </div>
     </div>
   </div>
@@ -205,29 +246,29 @@ footer{color:var(--dim);font-size:14px}
 
 <section class="band ref" id="how">
   <div class="wrap">
-    <h2>The formulas behind the numbers</h2>
+    <h2>How the numbers are worked out</h2>
     <div class="cols">
       <div>
-        <h3>Scaling</h3>
+        <h3>The two settings every INA228/INA229 needs</h3>
         <ul>
-          <li><code>CURRENT_LSB = I_max / 2¹⁹</code>. A larger, rounder LSB is allowed, up to 8× this value.</li>
-          <li><code>SHUNT_CAL = 13107.2×10⁶ × CURRENT_LSB × R_shunt</code> for ADCRANGE = 0, and 4× that for ADCRANGE = 1. Only bits 14–0 exist, so it must be 1 to 32767.</li>
-          <li>With the minimum LSB this simplifies to <code>SHUNT_CAL = 25000 × I_max × R_shunt</code> (×4 for ADCRANGE = 1): the shunt voltage at full current, in units of 40 µV.</li>
+          <li><b>CURRENT_LSB</b> is the size of one step in the current reading: <code>I_max / 2¹⁹</code>. A rounder value up to 8× larger is allowed.</li>
+          <li><b>SHUNT_CAL</b> is the number written to register 0x02 so the chip can report amps: <code>13107.2×10⁶ × CURRENT_LSB × R_shunt</code>, and 4× that on the ±40.96 mV range. It must be 1 to 32767.</li>
+          <li>With the smallest CURRENT_LSB this becomes <code>SHUNT_CAL = 25000 × I_max × R_shunt</code> (×4 on the ±40.96 mV range).</li>
           <li>Current = CURRENT × CURRENT_LSB. Power = 3.2 × CURRENT_LSB × POWER. Energy (J) = 51.2 × CURRENT_LSB × ENERGY. Charge (C) = CURRENT_LSB × CHARGE.</li>
-          <li>VSHUNT LSB: 312.5 nV (ADCRANGE 0) or 78.125 nV (ADCRANGE 1). VBUS LSB: 195.3125 µV. DIETEMP LSB: 7.8125 m°C.</li>
         </ul>
       </div>
       <div>
         <h3>Choosing the shunt</h3>
         <ul>
-          <li><code>R_shunt ≤ V_full-scale / I_max</code>, with some headroom so peaks don't clip.</li>
-          <li>A bigger shunt gives better accuracy at low current, because the ±1 µV maximum offset is a smaller share of the signal. It also gets hotter: P = I² × R.</li>
-          <li>ADCRANGE = 1 lets you use a shunt 4× smaller for the same current, with 4× finer voltage steps but the same 1 µV offset.</li>
-          <li>The 40-bit CHARGE register rolls over after 2²⁰ s (about 12.1 days) at full-scale current, whatever the shunt. At lower currents it lasts proportionally longer.</li>
+          <li>The shunt's voltage at max current must stay inside the input range: ±163.84 mV, or ±40.96 mV with ADCRANGE = 1.</li>
+          <li>A bigger shunt reads small currents more accurately, because the chip's ±1 µV maximum offset is a smaller share of the signal. It also gets hotter: P = I² × R.</li>
+          <li>The ±40.96 mV range lets you use a shunt 4× smaller for the same current, with 4× finer voltage steps but the same 1 µV offset.</li>
+          <li>The amp-hour (charge) counter rolls over after 2²⁰ s (about 12.1 days) at full-scale current, whatever the shunt; proportionally longer at lower currents.</li>
         </ul>
-        <p class="muted">Source: TI INA229 datasheet (SLYS023A) section 8.1.2 and electrical characteristics; the INA228 datasheet (SLYS021A) uses the same equations. Accuracy figures are worst-case offset plus gain error at 25 °C plus shunt tolerance, and exclude noise, drift and wiring.</p>
+        <p class="muted">Source: TI INA229 datasheet (SLYS023A) section 8.1.2 and electrical characteristics; the INA228 datasheet (SLYS021A) uses the same equations. Error figures are worst-case offset plus gain error at 25 °C plus shunt tolerance, and exclude noise, drift and wiring.</p>
       </div>
     </div>
+    <p>More detail: <a href="ina229-shunt-resistor-selection/">choosing a shunt</a> · <a href="ina228-ina229-current-reading-wrong/">wrong current readings</a> · <a href="ina229-battery-energy-charge/">battery energy and charge</a> · <a href="ina229-esp32-wiring/">ESP32 wiring</a> · <a href="ina229-arduino-library-comparison/">INA229 libraries</a></p>
   </div>
 </section>
 
@@ -235,16 +276,16 @@ footer{color:var(--dim);font-size:14px}
   <div class="wrap">
     <div class="lib">
       <div>
-        <h2 style="margin:0">Using an INA229 on Arduino or PlatformIO?</h2>
-        <p>INA229_SPI_Driver does this math for you, checks the configuration at startup, and restores it if the chip resets. MIT licensed, in the Arduino Library Manager and the PlatformIO registry.</p>
+        <h2 style="margin:0">Using an INA229 on ESP32 or Raspberry Pi Pico?</h2>
+        <p>INA229_SPI_Driver works all of this out from your shunt and max current, checks the chip at startup, and puts the settings back if it resets. Free, MIT licensed, in the Arduino Library Manager and the PlatformIO registry.</p>
       </div>
-      <a class="go" href="https://github.com/wonderful123/INA229-SPI-Driver">Get the library on GitHub</a>
+      <a class="go" href="https://github.com/wonderful123/INA229-SPI-Driver">Get the library</a>
     </div>
   </div>
 </section>
 
 <footer class="band" style="padding-top:0">
-  <div class="wrap">Independent tool, not affiliated with Texas Instruments. Check results against the datasheet for your part before you build.</div>
+  <div class="wrap">Independent tool, not affiliated with Texas Instruments. Everything runs in your browser. Check results against the datasheet for your part before you build.</div>
 </footer>
 </main>
 
@@ -253,10 +294,11 @@ footer{color:var(--dim);font-size:14px}
 const $ = id => document.getElementById(id);
 const COEF = 13107.2e6, TWO19 = 524288, VFS = [0.16384, 0.04096], VLSB = [312.5e-9, 78.125e-9], VOS = 1e-6, GAIN = 0.0005;
 const STD = [0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.75,1,1.5,2,2.5,3,4,5,6,7.5,8,10,12,15,20,25,30,40,50,75,100,150,200,250,300,500,1000].map(m => m / 1000);
+const RANGE = ['±163.84 mV', '±40.96 mV'];
 let chip = '229', pick = null;
 
 const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : NaN; };
-const int = s => { s = String(s).trim().replace(/_/g, ''); if (!s) return NaN; const v = /^0x/i.test(s) ? parseInt(s, 16) : /^0b/i.test(s) ? parseInt(s.slice(2), 2) : /^-?\d+$/.test(s) ? parseInt(s, 10) : NaN; return Number.isFinite(v) ? v : NaN; };
+const int = s => { s = String(s).trim().replace(/_/g, ''); if (!s) return NaN; const v = /^0x[0-9a-f]+$/i.test(s) ? parseInt(s, 16) : /^0b[01]+$/i.test(s) ? parseInt(s.slice(2), 2) : /^-?\d+$/.test(s) ? parseInt(s, 10) : NaN; return Number.isFinite(v) ? v : NaN; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function si(v, unit, d = 3) {
   if (!Number.isFinite(v)) return '—';
@@ -274,15 +316,127 @@ function dur(s) {
 }
 const hex = (v, w = 4) => '0x' + v.toString(16).toUpperCase().padStart(w, '0');
 const pct = v => Number(v * 100 < 0.1 ? (v * 100).toPrecision(2) : (v * 100).toFixed(2)) + ' %';
+const clamp16 = v => Math.max(0, Math.min(Math.round(v), 0xFFFF));
 
-function evalShunt(R, range, Imax, Ityp, Vbus, tol) {
-  const lsb = Imax / TWO19;
-  const cal = COEF * lsb * R * (range ? 4 : 1);
+/* ---------- Set up my board ---------- */
+function rateToR() {
+  const a = num('uA'), mv = num('uMv');
+  if (a > 0 && mv > 0) $('uR').value = +(mv / a).toPrecision(6);
+}
+$('uA').addEventListener('input', rateToR);
+$('uMv').addEventListener('input', rateToR);
+$('uR').addEventListener('input', () => { $('uA').value = ''; $('uMv').value = ''; });
+
+function drawSetup() {
+  const R = num('uR') / 1000, Imax = num('uI'), rSel = $('uRange').value, tc = num('uTc');
+  const tb = $('uTable').tBodies[0];
+  if (!(R > 0) || !(Imax > 0)) {
+    $('uHero').innerHTML = '<div class="lead">Enter your shunt and the most current you\'ll measure</div>';
+    $('uCode').textContent = ''; $('uRaw').textContent = ''; tb.innerHTML = ''; return;
+  }
   const drop = Imax * R;
+  const range = rSel === 'a' ? (drop <= VFS[1] * 0.95 ? 1 : 0) : +rSel;
+  const lsb = Imax / TWO19, calF = COEF * lsb * R * (range ? 4 : 1), cal = Math.round(calF);
+  const tcOn = tc >= 0 && tc <= 16383;
+  const cfg = (range ? 0x10 : 0) | (tcOn ? 0x20 : 0);
+  const fits = drop <= VFS[range], calOk = calF >= 1 && calF <= 32767;
+  let lead, sub;
+  if (drop > VFS[0]) {
+    lead = `This shunt is too big for <em>${si(Imax,'A')}</em>`;
+    sub = `<span class="bad">At ${si(Imax,'A')} it drops ${si(drop,'V')}, more than the chip's ±163.84 mV maximum, so readings would clip at about ${si(VFS[0] / R,'A')}. Use a shunt of ${ohm(VFS[0] * 0.9 / Imax)} or less.</span>`;
+  } else if (!fits) {
+    lead = `Use the <em>±163.84 mV</em> input range`;
+    sub = `<span class="bad">At ${si(Imax,'A')} this shunt drops ${si(drop,'V')}, which doesn't fit the ±40.96 mV range. Choose ±163.84 mV or “Pick automatically” under More options.</span>`;
+  } else if (!calOk) {
+    lead = `These values can't be calibrated`;
+    sub = `<span class="bad">SHUNT_CAL would be ${calF.toPrecision(3)}; it must be 1 to 32767. ${calF < 1 ? 'The shunt voltage at max current is under about 40 µV: use a bigger shunt.' : 'Lower the max current.'}</span>`;
+  } else {
+    lead = `Set the shunt to <em>${ohm(R)}</em> and the max current to <em>${si(Imax,'A')}</em>`;
+    sub = chip === '229'
+      ? `That's all INA229_SPI_Driver needs: it works out the register values from these two numbers. Readings come in steps of ${si(lsb,'A')}.`
+      : `Most INA228 libraries take just these two numbers. If yours wants register values, they're under the code. Readings come in steps of ${si(lsb,'A')}.`;
+  }
+  $('uHero').innerHTML = `
+    <div class="lead">${lead}</div>
+    <div class="sub">${sub}</div>
+    <div class="facts">
+      <div class="fact"><b>±${si(VFS[range] / R,'A')}</b><span>The most this shunt can read on the ${RANGE[range]} range${range ? ` (±${si(VFS[0] / R,'A')} on ±163.84 mV)` : ''}</span></div>
+      <div class="fact"><b>${RANGE[range]}</b><span>Input range. ${range ? `Your ${si(drop,'V')} drop fits the finer range, for 4× smaller voltage steps.` : `Your shunt drops ${si(drop,'V')} at max current.`}</span></div>
+      <div class="fact"><b>${si(Imax * Imax * R,'W')}</b><span>Heat in the shunt at ${si(Imax,'A')}</span></div>
+      <div class="fact"><b>${cal} <small style="font-size:14px;color:var(--dim)">${hex(clamp16(cal))}</small></b><span>SHUNT_CAL, the calibration number the chip needs</span></div>
+    </div>`;
+  const rLit = +R.toPrecision(6), iLit = +Imax.toPrecision(6);
+  if (chip === '229') {
+    $('uCodeTitle').textContent = 'Code for INA229_SPI_Driver';
+    $('uCode').textContent = `#include <INA229_SPI_Driver.h>
+
+INA229::ArduinoSPI sensorSPI{SPI, 5};   // 5 = your chip-select pin
+INA229::INA229_Driver sensor{sensorSPI};
+
+void setup() {
+  Serial.begin(115200);
+  SPI.begin();
+  sensorSPI.begin();
+
+  INA229::DriverConfig config;
+  config.shuntResistor = ${rLit};       // ohms (${ohm(R)})
+  config.maxExpectedCurrent = ${iLit};    // amps
+  config.range = INA229::ShuntRange::${range ? 'RANGE_41mV' : 'RANGE_164mV'};${tcOn ? `
+  config.tempCompensation = true;
+  config.shuntTempCoeff = ${+tc.toPrecision(6)};      // ppm/°C` : ''}
+  sensor.begin(config);   // writes SHUNT_CAL = ${cal} for you
+}
+
+void loop() {
+  if (auto amps = sensor.getCurrentAmps()) Serial.println(*amps, 6);
+  delay(500);
+}`;
+  } else {
+    $('uCodeTitle').textContent = 'Settings for an INA228 library';
+    $('uCode').textContent = `// Most INA228 libraries take the shunt in ohms and the max current in amps:
+shunt       = ${rLit}   // ohms (${ohm(R)})
+max_current = ${iLit}   // amps
+adc_range   = ${range}   // ${RANGE[range]}${range ? '  (the library must then multiply SHUNT_CAL by 4)' : ''}
+
+// Writing registers yourself? Do this after every power-up:
+CONFIG    (0x00) = ${hex(cfg)}
+SHUNT_CAL (0x02) = ${hex(clamp16(cal))}   // ${cal}${tcOn ? `
+SHUNT_TEMPCO (0x03) = ${hex(Math.round(tc))}` : ''}
+// current_A = CURRENT reading × ${lsb.toExponential(6)}`;
+  }
+  const rows = [
+    ['CONFIG (0x00)', hex(cfg), `Input range ${RANGE[range]} (ADCRANGE = ${range})${tcOn ? ', temperature compensation on' : ''}`],
+    ['ADC_CONFIG (0x01)', '0xFB68', 'Power-up default, fine to leave: measures continuously, about 1 ms per reading, no averaging'],
+    ['SHUNT_CAL (0x02)', `${hex(clamp16(cal))} (${cal})`, 'Tells the chip your shunt so it can report amps'],
+    ['SHUNT_TEMPCO (0x03)', tcOn ? `${hex(Math.round(tc))} (${Math.round(tc)})` : '0x0000', tcOn ? 'Shunt drift in ppm/°C' : 'Not used']
+  ];
+  tb.innerHTML = rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('uRaw').textContent = `// Each 24-bit result keeps its 20-bit value in bits 23–4: shift right by 4.
+current_A = sign_extend_20(CURRENT >> 4) * ${lsb.toExponential(9)}
+vshunt_V  = sign_extend_20(VSHUNT  >> 4) * ${range ? '78.125e-9' : '312.5e-9'}
+vbus_V    = (VBUS >> 4) * 195.3125e-6
+power_W   = POWER  * ${(3.2 * lsb).toExponential(9)}
+energy_J  = ENERGY * ${(51.2 * lsb).toExponential(9)}      // 40-bit
+charge_C  = sign_extend_40(CHARGE) * ${lsb.toExponential(9)}  // 40-bit
+temp_C    = (int16_t)DIETEMP * 0.0078125`;
+}
+
+function setChip(c) {
+  chip = c;
+  $('uChip229').setAttribute('aria-pressed', c === '229');
+  $('uChip228').setAttribute('aria-pressed', c === '228');
+  try { localStorage.setItem('ina-chip', c); } catch (e) {}
+  drawSetup();
+}
+$('uChip229').addEventListener('click', () => setChip('229'));
+$('uChip228').addEventListener('click', () => setChip('228'));
+
+/* ---------- Choose a shunt ---------- */
+function evalShunt(R, range, Imax, Ityp, Vbus, tol) {
+  const lsb = Imax / TWO19, cal = COEF * lsb * R * (range ? 4 : 1), drop = Imax * R;
   return {
     R, range, lsb, cal, drop, use: drop / VFS[range],
-    heat: Imax * Imax * R, heatTyp: Ityp * Ityp * R,
-    stepA: VLSB[range] / R,
+    heat: Imax * Imax * R,
     err: (VOS / R) / Ityp + GAIN + tol / 100,
     charge: (2 ** 39) * lsb / Ityp,
     energy: (2 ** 40) * 51.2 * lsb / (Ityp * Vbus),
@@ -293,223 +447,143 @@ function evalShunt(R, range, Imax, Ityp, Vbus, tol) {
 function drawShunt() {
   const Imax = num('sImax'), Ityp = Math.min(num('sItyp') || 0, Imax) || Imax, Vbus = num('sVbus'), head = (num('sHead') || 0) / 100, tol = num('sTol') || 0, own = num('sOwn') / 1000;
   if (!(Imax > 0) || !(Vbus > 0) || Vbus > 85) {
-    $('sHero').innerHTML = '<div class="big">Enter a current above 0 and a bus voltage from 0 to 85 V</div>';
+    $('sHero').innerHTML = '<div class="lead">Enter a current above 0 and a voltage from 0 to 85 V</div>';
     $('sRows').innerHTML = ''; return;
   }
   const list = [];
   for (const range of [0, 1]) {
-    const rmax = VFS[range] * (1 - head) / Imax;
-    const fit = STD.filter(r => r <= rmax);
+    const fit = STD.filter(r => r <= VFS[range] * (1 - head) / Imax);
     if (fit.length) {
-      list.push({ ...evalShunt(fit[fit.length - 1], range, Imax, Ityp, Vbus, tol), tag: 'Most accurate standard value' });
-      if (fit.length > 1) list.push({ ...evalShunt(fit[Math.max(0, fit.length - 3)], range, Imax, Ityp, Vbus, tol), tag: 'Cooler, a little less accurate' });
+      list.push({ ...evalShunt(fit[fit.length - 1], range, Imax, Ityp, Vbus, tol), tag: range ? 'Runs cooler' : 'Most accurate' });
+      if (fit.length > 2) list.push({ ...evalShunt(fit[fit.length - 3], range, Imax, Ityp, Vbus, tol), tag: range ? 'Coolest' : 'Cooler, nearly as accurate' });
     }
   }
   if (own > 0) for (const range of [0, 1]) list.unshift({ ...evalShunt(own, range, Imax, Ityp, Vbus, tol), tag: 'Your shunt' });
-  if (!list.length) { $('sHero').innerHTML = '<div class="big">No standard shunt is small enough</div><div class="sub">Even 0.1 mΩ drops too much at this current. Use a lower-value or custom shunt.</div>'; $('sRows').innerHTML = ''; return; }
+  if (!list.length) { $('sHero').innerHTML = '<div class="lead">No standard shunt is small enough</div><div class="sub">Even 0.1 mΩ drops too much at this current. Use a lower-value or custom shunt.</div>'; $('sRows').innerHTML = ''; return; }
   const key = s => s.R + '/' + s.range;
   if (!pick || !list.some(s => key(s) === pick)) pick = key(list.find(s => s.ok) || list[0]);
   const s = list.find(x => key(x) === pick);
-  const flag = !s.ok ? (s.drop > VFS[s.range] ? 'Clips: ' + si(s.drop, 'V') + ' exceeds the ' + si(VFS[s.range], 'V') + ' range at max current.' : 'SHUNT_CAL out of range (' + s.cal.toFixed(1) + ').') : '';
+  const rating = Math.max(Number((s.heat * 2).toPrecision(2)), 0.25);
+  const problem = !s.ok ? (s.drop > VFS[s.range] ? `At ${si(Imax,'A')} it drops ${si(s.drop,'V')}, beyond the ${RANGE[s.range]} range, so readings clip.` : `It can't be calibrated (SHUNT_CAL ${s.cal.toPrecision(3)}).`) : '';
   $('sHero').innerHTML = `
-    <div class="big">${ohm(s.R)} · ADCRANGE ${s.range}</div>
-    <div class="sub">${flag ? '<b style="color:var(--red)">' + esc(flag) + '</b>' : `${si(s.drop,'V')} across the shunt at ${si(Imax,'A')}, ${Math.round(s.use*100)} % of the ±${si(VFS[s.range],'V',5)} range.`}</div>
-    <div class="stats">
-      <div class="stat"><b>${si(s.heat,'W')}</b><span>Shunt heat at max · choose a part rated ${si(Math.max(s.heat*2,0.25),'W',2)}+</span></div>
-      <div class="stat"><b>±${pct(s.err)}</b><span>Worst-case error at ${si(Ityp,'A')}</span></div>
-      <div class="stat"><b>${si(s.lsb,'A')}</b><span>CURRENT_LSB</span></div>
-      <div class="stat"><b>${Math.round(s.cal)} <small style="font-size:14px;color:var(--dim)">${hex(Math.round(s.cal))}</small></b><span>SHUNT_CAL</span></div>
-      <div class="stat"><b>${si(s.stepA,'A')}</b><span>Smallest step from the shunt ADC</span></div>
-      <div class="stat"><b>${dur(s.charge)}</b><span>Until CHARGE rolls over at ${si(Ityp,'A')}</span></div>
-      <div class="stat"><b>${dur(s.energy)}</b><span>Until ENERGY rolls over at ${si(Ityp*Vbus,'W')}</span></div>
-    </div>`;
+    <div class="lead">Use a <em>${ohm(s.R)}</em> shunt rated <em>${si(rating,'W',2)}</em> or more</div>
+    <div class="sub">${problem ? `<span class="bad">${esc(problem)}</span>` : `Set the chip to the ${RANGE[s.range]} input range. At ${si(Imax,'A')} the shunt drops ${si(s.drop,'V')}, ${Math.round(s.use*100)} % of the range, leaving room for peaks.`}</div>
+    <div class="facts">
+      <div class="fact"><b>±${pct(s.err)}</b><span>Worst-case error at ${si(Ityp,'A')}, shunt tolerance included</span></div>
+      <div class="fact"><b>${si(s.heat,'W')}</b><span>Heat at ${si(Imax,'A')}; the rating above allows a 2× margin</span></div>
+      <div class="fact"><b>${dur(s.charge)}</b><span>Before the amp-hour counter rolls over at ${si(Ityp,'A')}</span></div>
+      <div class="fact"><b>${dur(s.energy)}</b><span>Before the watt-hour counter rolls over at ${si(Ityp*Vbus,'W')}</span></div>
+    </div>
+    <p class="sub" style="margin:14px 0 0">Next: <a href="#setup" id="sToSetup">get the code settings for this shunt</a>.</p>`;
+  $('sToSetup').addEventListener('click', () => { $('uR').value = +(s.R * 1000).toPrecision(6); $('uA').value = ''; $('uMv').value = ''; $('uI').value = Imax; $('uRange').value = String(s.range); drawSetup(); });
   $('sRows').innerHTML = list.map(c => `
     <button type="button" class="row" data-k="${key(c)}" aria-pressed="${key(c) === pick}">
       <span class="r">${ohm(c.R)}</span>
       <span class="meter" aria-hidden="true"><i class="${c.use > 1 ? 'hot' : ''}" style="width:${Math.min(100, c.use * 100).toFixed(1)}%"></i></span>
       <em>±${pct(c.err)} · ${si(c.heat,'W',2)}</em>
-      <span class="note">${esc(c.tag)} · ADCRANGE ${c.range} (±${si(VFS[c.range],'V',5)}) · ${Math.round(c.use*100)} % of range${c.ok ? '' : ' · will not work'}</span>
+      <span class="note">${esc(c.tag)} · ${RANGE[c.range]} range · uses ${Math.round(c.use*100)} %${c.ok ? '' : ' · won\'t work'}</span>
     </button>`).join('');
 }
 $('sRows').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) { pick = b.dataset.k; drawShunt(); } });
 
+/* ---------- Fix a wrong reading ---------- */
+const SYM = [
+  ['Voltage and current both read 0, 65535 or nonsense', 'The chip isn\'t talking to your board. Check power and ground first, then the bus. For the INA229: MISO and MOSI swapped, the wrong chip-select pin, or an SPI mode other than mode 1. For the INA228: SDA and SCL swapped, missing pull-ups, or the wrong I²C address. Reading the manufacturer ID (register 0x3E) should give 0x5449.'],
+  ['Voltage is right, current is always 0', 'Most often SHUNT_CAL is 0. It resets to 0 at every power-up and every reset, so it has to be written each time; read register 0x02 back to check. If it\'s set, check the shunt is really between IN+ and IN− and the load current flows through it. On a hand-soldered chip, a solder bridge between pins also gives zero current.'],
+  ['Current is exactly 4× too high or too low', 'The input range and SHUNT_CAL disagree. On the ±40.96 mV range (CONFIG bit 4 = 1), SHUNT_CAL must be 4× the ±163.84 mV value. Either the ×4 is missing, or it was applied while the chip is on the ±163.84 mV range, for example after a reset cleared CONFIG. <a href="#setup">Set up my board</a> gives the right values.'],
+  ['Current is about 16× too high', 'The 4-bit shift is missing. CURRENT and VSHUNT hold their 20-bit result in bits 23–4 of the 24-bit register: shift right by 4 before multiplying by CURRENT_LSB. If it\'s 16× too low, you\'re shifting twice.'],
+  ['Small negative currents show as huge positive numbers', 'Sign extension is missing. After the shift, CURRENT is a 20-bit two\'s complement number: if bit 19 is set, subtract 1048576 (2²⁰) before scaling. A tiny negative current that reads near twice your max current is this bug.'],
+  ['Current is 10×, 100× or 1000× off', 'The shunt value is in the wrong units. The formula wants ohms: 2 mΩ is 0.002, not 2 or 0.02.'],
+  ['Current has the wrong sign', 'Current flowing from IN+ to IN− reads positive. Swap the two sense wires, or treat negative as charging. The amp-hour counter follows the same sign.'],
+  ['Readings stick at 0 or at the maximum under heavy load', 'More current is flowing than the max current you set up for, so the chip\'s maths overflows (the MATHOF flag, bit 9 of DIAG_ALRT). Set a higher max current. Also check the shunt voltage hasn\'t passed the input range, ±163.84 mV or ±40.96 mV.'],
+  ['Close, but a few percent off a multimeter', 'Usually outside the chip: shunt tolerance (often 1 %), sense wires not taken from the shunt\'s own pads (use Kelvin connections), load current running through the sense traces, or unequal input filter resistors. A 1–10 nF capacitor across IN+ and IN− helps with surges.'],
+  ['Readings jump around', 'Each register is read separately and can come from different conversions while the load changes. Turn on averaging (AVG bits in ADC_CONFIG, register 0x01) or use longer conversion times.']
+];
+$('symList').innerHTML = SYM.map(([q, a]) => `<details><summary>${q}</summary><div class="body"><p>${a}</p></div></details>`).join('');
+
 function sx(v, bits) { const m = 2 ** bits; v = ((v % m) + m) % m; return v >= m / 2 ? v - m : v; }
 
 function drawFix() {
-  const R = num('xR') / 1000, Imax = num('xImax'), lsb = Imax > 0 ? Imax / TWO19 : num('xLsb') * 1e-6;
+  const R = num('xR') / 1000, Imax = num('xImax'), lsb = Imax / TWO19;
   const cfg = int($('xCfg').value), cal = int($('xCal').value), fmt = $('xFmt').value;
-  let vRaw = int($('xVsh').value), cRaw = int($('xCur').value);
+  const vRaw = int($('xVsh').value), cRaw = int($('xCur').value);
   const shown = num('xShown'), meter = num('xMeter');
   const F = [];
-  const add = (lvl, t, d) => F.push(`<li class="${lvl}"><b>${esc(t)}</b>${d}</li>`);
-  if (!(R > 0) || !(lsb > 0) || !Number.isFinite(cfg) || !Number.isFinite(cal)) {
-    $('xHero').innerHTML = '<div class="big">Fill in the shunt, CURRENT_LSB, CONFIG and SHUNT_CAL</div><div class="sub">Hex like 0x0FD2 or plain decimal both work.</div>';
+  const add = (lvl, t, d) => F.push([lvl, `<li class="${lvl}"><b>${esc(t)}</b>${d}</li>`]);
+  if (!(R > 0) || !(Imax > 0) || !Number.isFinite(cfg) || !Number.isFinite(cal)) {
+    $('xHero').innerHTML = '<div class="lead">Fill in the shunt, max current, CONFIG and SHUNT_CAL</div><div class="sub">Hex like 0x0FD2 or plain decimal both work.</div>';
     $('xFinds').innerHTML = ''; return;
   }
   const range = (cfg >> 4) & 1;
   const want = COEF * lsb * R * (range ? 4 : 1);
   const ratio = cal / want;
-  if (cfg & 0x0020) add('', 'Temperature compensation is on', ' (CONFIG bit 5). CURRENT is corrected for shunt drift, so it can differ slightly from VSHUNT ÷ R. Make sure SHUNT_TEMPCO holds your shunt\'s real coefficient.');
-  if (cfg > 0xFFFF || cfg < 0) add('warn', 'CONFIG doesn\'t fit 16 bits', ' Check that you copied the CONFIG register.');
+  if (cfg & 0x0020) add('', 'Temperature compensation is on', ' (CONFIG bit 5). The current is corrected for shunt drift, so it can differ slightly from VSHUNT ÷ R.');
   if (cal === 0) add('bad', 'SHUNT_CAL is 0', ' With no calibration the chip reports zero current, power, energy and charge. It resets to 0 at every power-up, so write it again after every power cycle or reset.');
-  else if (cal > 32767) add('bad', 'SHUNT_CAL is over 32767', ` Bit 15 is reserved, so the chip only keeps ${cal & 0x7FFF}. Reduce CURRENT_LSB or the shunt value.`);
-  else if (Math.abs(ratio - 1) <= 0.002) add('', 'SHUNT_CAL matches your shunt and CURRENT_LSB', ` Expected ${want.toFixed(1)} (${hex(Math.round(want))}) for ADCRANGE ${range}; you wrote ${cal}.`);
-  else if (Math.abs(ratio - 4) / 4 < 0.01) add('bad', 'SHUNT_CAL is 4× too big: you scaled for ADCRANGE = 1, but CONFIG has ADCRANGE = 0', ` Write ${Math.round(want)} (${hex(Math.round(want))}), or set CONFIG bit 4. Readings will be 4× wrong until they match.`);
-  else if (Math.abs(ratio - 0.25) / 0.25 < 0.01) add('bad', 'SHUNT_CAL is 4× too small: CONFIG has ADCRANGE = 1 but SHUNT_CAL wasn\'t multiplied by 4', ` The ±40.96 mV range needs 4× the value. Write ${Math.round(want)} (${hex(Math.round(want))}).`);
-  else add('bad', `SHUNT_CAL is off by ${ratio.toPrecision(3)}×`, ` For a ${ohm(R)} shunt, CURRENT_LSB ${si(lsb,'A')} and ADCRANGE ${range} it should be ${want.toFixed(1)} → ${Math.round(want)} (${hex(Math.round(want))}). Check the shunt value is in ohms (2 mΩ = 0.002) and that the same CURRENT_LSB is used for the register and in your code.`);
-  if (want < 1 || want > 32767) add('bad', 'This shunt and CURRENT_LSB can\'t be calibrated', ` The required SHUNT_CAL is ${want.toPrecision(4)}, outside 1–32767. ${want < 1 ? 'Raise the max current or use a bigger shunt.' : 'Lower CURRENT_LSB or use a smaller shunt.'}`);
-  if (Imax > 0 && Imax * R > VFS[range]) add('warn', 'Max current overranges the ADC', ` ${si(Imax,'A')} × ${ohm(R)} = ${si(Imax*R,'V')}, more than the ±${si(VFS[range],'V',5)} range of ADCRANGE ${range}.`);
+  else if (cal > 32767) add('bad', 'SHUNT_CAL is over 32767', ` Bit 15 doesn't exist, so the chip only keeps ${cal & 0x7FFF}. Lower the max current or use a smaller shunt.`);
+  else if (Math.abs(ratio - 1) <= 0.002) add('', 'SHUNT_CAL is right for this shunt and max current', ` Expected ${Math.round(want)} on the ${RANGE[range]} range; you wrote ${cal}.`);
+  else if (Math.abs(ratio - 4) / 4 < 0.01) add('bad', 'SHUNT_CAL is 4× too big for the ±163.84 mV range', ` It looks scaled for ±40.96 mV, but CONFIG bit 4 is 0. Write ${Math.round(want)} (${hex(Math.round(want))}), or set CONFIG bit 4.`);
+  else if (Math.abs(ratio - 0.25) / 0.25 < 0.01) add('bad', 'SHUNT_CAL wasn\'t multiplied by 4', ` CONFIG is on the ±40.96 mV range, which needs 4× the value. Write ${Math.round(want)} (${hex(Math.round(want))}).`);
+  else add('bad', `SHUNT_CAL is ${ratio.toPrecision(3)}× the expected value`, ` For ${ohm(R)} and ${si(Imax,'A')} on the ${RANGE[range]} range it should be ${Math.round(want)} (${hex(Math.round(want))}). Check the shunt is in ohms (2 mΩ = 0.002) and that the same CURRENT_LSB is used for SHUNT_CAL and for converting readings.`);
+  if (want < 1 || want > 32767) add('bad', 'This shunt and max current can\'t be calibrated', ` SHUNT_CAL would be ${want.toPrecision(4)}, outside 1–32767.`);
+  if (Imax * R > VFS[range]) add('warn', 'Max current doesn\'t fit the input range', ` ${si(Imax,'A')} × ${ohm(R)} = ${si(Imax*R,'V')}, more than ${RANGE[range]}.`);
 
   let vsh = NaN, cur = NaN, iTrue = NaN, iReg = NaN;
   if (Number.isFinite(vRaw)) {
-    if (fmt === '24' && vRaw > 0xFFFFFF) add('warn', 'VSHUNT has more than 24 bits', ' Only the low 24 bits are used.');
-    if (fmt === '24' && (vRaw & 0xF)) add('warn', 'VSHUNT bits 3–0 aren\'t zero', ' Those bits always read 0. If this number is already shifted, choose "already shifted right by 4".');
+    if (fmt === '24' && (vRaw & 0xF)) add('warn', 'VSHUNT bits 3–0 aren\'t zero', ' Those bits always read 0. If you already shifted the value, set "Raw values are" under More options.');
     const counts = fmt === '24' ? sx(Math.floor((vRaw & 0xFFFFFF) / 16), 20) : sx(vRaw, 20);
     vsh = counts * VLSB[range]; iTrue = vsh / R;
-    if (Math.abs(counts) >= 524287) add('bad', 'Shunt voltage is at full scale', ` The ADC is clipping at ±${si(VFS[range],'V',5)}. Use ADCRANGE = 0 or a smaller shunt.`);
+    if (Math.abs(counts) >= 524287) add('bad', 'The shunt voltage is at full scale', ` The input is clipping at ${RANGE[range]}. Use the ±163.84 mV range or a smaller shunt.`);
   }
   if (Number.isFinite(cRaw)) {
-    if (fmt === '24' && (cRaw & 0xF)) add('warn', 'CURRENT bits 3–0 aren\'t zero', ' Those bits always read 0. If this number is already shifted, choose "already shifted right by 4".');
+    if (fmt === '24' && (cRaw & 0xF)) add('warn', 'CURRENT bits 3–0 aren\'t zero', ' Those bits always read 0. If you already shifted the value, set "Raw values are" under More options.');
     cur = fmt === '24' ? sx(Math.floor((cRaw & 0xFFFFFF) / 16), 20) : sx(cRaw, 20);
     iReg = cur * lsb;
   }
   if (Number.isFinite(iTrue) && Number.isFinite(iReg) && cal > 0 && cal <= 32767 && Math.abs(ratio - 1) <= 0.002) {
-    const d = Math.abs(iReg - iTrue), tolA = Math.max(Math.abs(iTrue) * 0.02, 20 * lsb);
-    if (d > tolA) add('warn', 'CURRENT and VSHUNT disagree', ` VSHUNT ÷ R gives ${si(iTrue,'A')} but CURRENT × LSB gives ${si(iReg,'A')}. If the load was changing, the two reads came from different conversions; read them back to back with a steady load. If SHUNT_CAL was written after power-up, check it wasn't lost to a reset (read it back).`);
+    if (Math.abs(iReg - iTrue) > Math.max(Math.abs(iTrue) * 0.02, 20 * lsb)) add('warn', 'CURRENT and VSHUNT disagree', ` The shunt voltage gives ${si(iTrue,'A')} but CURRENT gives ${si(iReg,'A')}. With a changing load they can come from different conversions; read them back to back with a steady load. Also read SHUNT_CAL back in case a reset cleared it.`);
   }
-  if (Number.isFinite(iTrue) && iTrue < 0) add('', 'Current is negative', ' Current is flowing from IN− to IN+. Swap IN+ and IN− if you expected it positive.');
+  if (Number.isFinite(iTrue) && iTrue < 0) add('', 'Current is negative', ' It flows from IN− to IN+. Swap IN+ and IN− if you expected positive.');
   if (Number.isFinite(shown) && Number.isFinite(iReg) && iReg !== 0) {
-    const k = shown / iReg, near = (x, t) => Math.abs(k - x) / Math.abs(x) < 0.02;
-    if (near(1, 0)) add('', 'Your code converts CURRENT correctly', ` It prints ${si(shown,'A')}, matching ${si(iReg,'A')}.`);
-    else if (near(16)) add('bad', 'Your code is 16× too high: the 4-bit shift is missing', ' CURRENT and VSHUNT keep their 20-bit result in bits 23–4. Shift the 24-bit word right by 4 before scaling.');
-    else if (near(1/16)) add('bad', 'Your code is 16× too low: it shifts by 4 twice', ' Shift the 24-bit word right by 4 once, then multiply by CURRENT_LSB.');
-    else if (near(4) || near(0.25)) add('bad', `Your code is ${k > 1 ? '4× too high' : '4× too low'}`, ' This usually means ADCRANGE, SHUNT_CAL and the LSB in your code assume different ranges.');
-    else if (Math.abs(shown - (cur + (cur < 0 ? 1048576 : 0)) * lsb) < Math.abs(lsb) * 2 && cur < 0) add('bad', 'Your code skips sign extension', ' CURRENT is a 20-bit two\'s complement value. If bit 19 is set, subtract 2²⁰ (1048576) before scaling, or negative currents show as large positive ones.');
-    else add('warn', `Your code is off by ${k.toPrecision(3)}×`, ` Expected ${si(iReg,'A')} from CURRENT × ${si(lsb,'A')}. Use the same CURRENT_LSB for SHUNT_CAL and for converting the reading.`);
+    const k = shown / iReg, near = x => Math.abs(k - x) / Math.abs(x) < 0.02;
+    if (near(1)) add('', 'Your code converts CURRENT correctly', ` It prints ${si(shown,'A')}, matching ${si(iReg,'A')}.`);
+    else if (near(16)) add('bad', 'Your code is 16× too high: the 4-bit shift is missing', ' Shift the 24-bit word right by 4 before scaling.');
+    else if (near(1/16)) add('bad', 'Your code is 16× too low: it shifts by 4 twice', ' Shift right by 4 once, then multiply by CURRENT_LSB.');
+    else if (cur < 0 && Math.abs(shown - (cur + 1048576) * lsb) < lsb * 2) add('bad', 'Your code skips sign extension', ' If bit 19 is set, subtract 1048576 (2²⁰) before scaling, or negative currents show as large positive ones.');
+    else add('warn', `Your code prints ${k.toPrecision(3)}× the register value`, ` Expected ${si(iReg,'A')} from CURRENT × ${si(lsb,'A')}. Use the same CURRENT_LSB for SHUNT_CAL and for converting readings.`);
   }
   if (Number.isFinite(meter) && Number.isFinite(iTrue) && Math.abs(meter) > 0) {
     const k = Math.abs(iTrue) / Math.abs(meter);
-    if (Math.abs(k - 1) <= 0.03) add('', 'The shunt voltage agrees with your meter', ` ${si(iTrue,'A')} from VSHUNT vs ${si(meter,'A')} measured.`);
-    else add('warn', `The shunt voltage says ${si(Math.abs(iTrue),'A')}, your meter says ${si(Math.abs(meter),'A')}`, ` This doesn't depend on SHUNT_CAL, so the problem is outside the registers: a shunt that isn't its marked value (readings are ${k.toPrecision(3)}× the meter), sense wires not taken from the shunt's own pads (Kelvin connection), or some current bypassing the shunt.`);
+    if (Math.abs(k - 1) <= 0.03) add('', 'The shunt voltage agrees with your meter', ` ${si(iTrue,'A')} vs ${si(meter,'A')}.`);
+    else add('warn', `The shunt voltage says ${si(Math.abs(iTrue),'A')}, your meter says ${si(Math.abs(meter),'A')}`, ` This doesn't depend on your settings, so look outside the registers: a shunt that isn't its marked value, sense wires not on the shunt's own pads, or current bypassing the shunt.`);
   }
-  if (!F.some(f => f.includes('class="bad"') || f.includes('class="warn"'))) add('', 'No problems found', ' If readings still look wrong, check the shunt value with a meter and the IN+ / IN− wiring.');
-  const bad = F.filter(f => f.includes('class="bad"')).length;
+  const bad = F.filter(f => f[0] === 'bad').length;
+  if (!F.some(f => f[0] === 'bad' || f[0] === 'warn')) add('', 'No problems found in these values', ' If readings still look wrong, measure the shunt and check the IN+ / IN− wiring.');
   $('xHero').innerHTML = `
-    <div class="big">${Number.isFinite(iTrue) ? si(iTrue,'A',4) : '—'}</div>
-    <div class="sub">Current from the shunt voltage alone (${Number.isFinite(vsh) ? si(vsh,'V',4) : 'enter VSHUNT'} ÷ ${ohm(R)}), the best guess at what's really flowing.</div>
-    <div class="stats">
-      <div class="stat"><b>${Number.isFinite(iReg) ? si(iReg,'A',4) : '—'}</b><span>CURRENT × your LSB</span></div>
-      <div class="stat"><b>${Math.round(want)} <small style="font-size:14px;color:var(--dim)">${Number.isFinite(want) && want < 1e6 ? hex(Math.round(want)) : ''}</small></b><span>Correct SHUNT_CAL</span></div>
-      <div class="stat"><b>ADCRANGE ${range}</b><span>From CONFIG bit 4</span></div>
-      <div class="stat"><b style="color:${bad ? 'var(--red)' : 'var(--teal)'}">${bad ? bad + ' problem' + (bad > 1 ? 's' : '') : 'Looks right'}</b><span>Findings below</span></div>
-    </div>`;
-  $('xFinds').innerHTML = F.join('');
+    <div class="lead">${bad ? `<em>${bad} problem${bad > 1 ? 's' : ''}</em> found` : 'These settings look right'}</div>
+    <div class="sub">The shunt voltage says <b>${Number.isFinite(iTrue) ? si(iTrue,'A',4) : '—'}</b> is flowing (${Number.isFinite(vsh) ? si(vsh,'V',4) : 'enter VSHUNT'} ÷ ${ohm(R)}). The chip's CURRENT register says <b>${Number.isFinite(iReg) ? si(iReg,'A',4) : '—'}</b>.</div>`;
+  $('xFinds').innerHTML = F.map(f => f[1]).join('');
 }
 
-function drawCode() {
-  const R = num('cR') / 1000, Imax = num('cImax'), range = +$('cRange').value, tc = num('cTc');
-  const tb = $('cTable').tBodies[0];
-  if (!(R > 0) || !(Imax > 0)) { $('cHero').innerHTML = '<div class="big">Enter a shunt and a max current above 0</div>'; tb.innerHTML = ''; $('cLib').textContent = ''; $('cRaw').textContent = ''; return; }
-  const lsb = Imax / TWO19, calF = COEF * lsb * R * (range ? 4 : 1), cal = Math.round(calF), drop = Imax * R;
-  const tcOn = tc >= 0 && tc <= 16383;
-  const cfg = (range ? 0x10 : 0) | (tcOn ? 0x20 : 0);
-  const probs = [];
-  if (drop > VFS[range]) probs.push(`${si(drop,'V')} at max current exceeds the ±${si(VFS[range],'V',5)} range.`);
-  if (calF < 1) probs.push('SHUNT_CAL rounds below 1: raise the max current or use a bigger shunt.');
-  if (calF > 32767) probs.push('SHUNT_CAL is over 32767: lower the max current or use a smaller shunt.');
-  $('cHero').innerHTML = `
-    <div class="big">SHUNT_CAL ${cal} · ${hex(Math.max(0, Math.min(cal, 0xFFFF)))}</div>
-    <div class="sub">${probs.length ? '<b style="color:var(--red)">' + esc(probs.join(' ')) + '</b>' : `Exact value ${calF.toFixed(3)}; rounding changes the scale by ${(Math.abs(cal - calF) / calF * 100).toFixed(3)} %.`}</div>
-    <div class="stats">
-      <div class="stat"><b>${si(lsb,'A',6)}</b><span>CURRENT_LSB</span></div>
-      <div class="stat"><b>${si(3.2*lsb,'W',5)}</b><span>Power LSB</span></div>
-      <div class="stat"><b>${si(51.2*lsb,'J',5)}</b><span>Energy LSB</span></div>
-      <div class="stat"><b>${si(lsb,'C',6)}</b><span>Charge LSB</span></div>
-    </div>`;
-  const rows = [
-    ['CONFIG (0x00)', hex(cfg), `ADCRANGE = ${range}${tcOn ? ', TEMPCOMP on' : ''}`],
-    ['ADC_CONFIG (0x01)', '0xFB68', 'Reset default: continuous shunt, bus and temperature, 1052 µs, no averaging'],
-    ['SHUNT_CAL (0x02)', `${hex(Math.max(0, Math.min(cal, 0xFFFF)))} (${cal})`, '13107.2×10⁶ × CURRENT_LSB × R' + (range ? ' × 4' : '')],
-    ['SHUNT_TEMPCO (0x03)', tcOn ? `${hex(Math.round(tc))} (${Math.round(tc)})` : '0x0000', tcOn ? '1 ppm/°C per LSB' : 'Not used']
-  ];
-  tb.innerHTML = rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
-  const rLit = +R.toPrecision(6), iLit = +Imax.toPrecision(6);
-  if (chip === '229') {
-    $('cLibTitle').textContent = 'Using INA229_SPI_Driver';
-    $('cLib').textContent = `#include <INA229_SPI_Driver.h>
-
-INA229::ArduinoSPI sensorSPI{SPI, 5};   // chip-select pin
-INA229::INA229_Driver sensor{sensorSPI};
-
-void setup() {
-  Serial.begin(115200);
-  SPI.begin();
-  sensorSPI.begin();
-
-  INA229::DriverConfig config;
-  config.shuntResistor = ${rLit};       // ${ohm(R)}
-  config.maxExpectedCurrent = ${iLit};  // A
-  config.range = INA229::ShuntRange::${range ? 'RANGE_41mV' : 'RANGE_164mV'};${tcOn ? `
-  config.tempCompensation = true;
-  config.shuntTempCoeff = ${+tc.toPrecision(6)};      // ppm/°C` : ''}
-  // The driver computes SHUNT_CAL = ${cal} from these values.
-  sensor.begin(config);
-}
-
-void loop() {
-  if (auto amps = sensor.getCurrentAmps()) Serial.println(*amps, 6);
-  delay(500);
-}`;
-  } else {
-    $('cLibTitle').textContent = 'INA228 settings in C++';
-    $('cLib').textContent = `// INA228 (I²C): write these with your I²C driver.
-// INA229_SPI_Driver is for the SPI INA229 only.
-constexpr double   SHUNT_OHMS   = ${rLit};
-constexpr double   CURRENT_LSB  = ${iLit} / 524288.0;  // ${si(lsb,'A',6)}
-constexpr uint16_t CONFIG_VAL   = ${hex(cfg)};
-constexpr uint16_t SHUNT_CAL    = ${cal};      // ${hex(Math.max(0, Math.min(cal, 0xFFFF)))}${tcOn ? `
-constexpr uint16_t SHUNT_TEMPCO = ${Math.round(tc)};` : ''}`;
-  }
-  $('cRaw').textContent = `write CONFIG       0x00 = ${hex(cfg)}
-write SHUNT_CAL    0x02 = ${hex(Math.max(0, Math.min(cal, 0xFFFF)))}${tcOn ? `
-write SHUNT_TEMPCO 0x03 = ${hex(Math.round(tc))}` : ''}
-// Write these again after every power-up or reset.
-
-current_A = sign_extend_20(CURRENT_24bit >> 4) * ${lsb.toExponential(9)}
-vshunt_V  = sign_extend_20(VSHUNT_24bit  >> 4) * ${range ? '78.125e-9' : '312.5e-9'}
-vbus_V    = (VBUS_24bit >> 4) * 195.3125e-6
-power_W   = POWER_24bit  * ${(3.2 * lsb).toExponential(9)}
-energy_J  = ENERGY_40bit * ${(51.2 * lsb).toExponential(9)}
-charge_C  = sign_extend_40(CHARGE_40bit) * ${lsb.toExponential(9)}
-temp_C    = (int16_t)DIETEMP * 0.0078125`;
-}
-
+/* ---------- shared ---------- */
 function copy(id, btn) {
   const b = $(btn);
   navigator.clipboard.writeText($(id).textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); }, () => { b.textContent = 'Select and copy'; });
 }
-$('cCopy1').addEventListener('click', () => copy('cLib', 'cCopy1'));
-$('cCopy2').addEventListener('click', () => copy('cRaw', 'cCopy2'));
+$('uCopy1').addEventListener('click', () => copy('uCode', 'uCopy1'));
+$('uCopy2').addEventListener('click', () => copy('uRaw', 'uCopy2'));
 
-function setChip(c) {
-  chip = c;
-  $('chip229').setAttribute('aria-pressed', c === '229');
-  $('chip228').setAttribute('aria-pressed', c === '228');
-  try { localStorage.setItem('ina-chip', c); } catch (e) {}
-  drawCode();
-}
-$('chip229').addEventListener('click', () => setChip('229'));
-$('chip228').addEventListener('click', () => setChip('228'));
-
-const views = ['shunt', 'fix', 'code'];
+const views = ['setup', 'shunt', 'fix'];
 function route() {
-  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'shunt';
-  for (const x of views) { $('view-' + x).hidden = x !== v; $('tab-' + x).toggleAttribute('aria-current', x === v); if (x === v) $('tab-' + x).setAttribute('aria-current', 'page'); }
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'setup';
+  for (const x of views) {
+    $('view-' + x).hidden = x !== v;
+    if (x === v) $('tab-' + x).setAttribute('aria-current', 'page'); else $('tab-' + x).removeAttribute('aria-current');
+  }
 }
 addEventListener('hashchange', route);
 
-const all = () => { drawShunt(); drawFix(); drawCode(); };
-for (const f of ['fShunt', 'fFix', 'fCode']) {
+const all = () => { drawSetup(); drawShunt(); drawFix(); };
+for (const f of ['fSetup', 'fShunt', 'fFix']) {
   $(f).addEventListener('input', all);
   $(f).addEventListener('change', all);
   $(f).addEventListener('submit', e => e.preventDefault());

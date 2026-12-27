@@ -55,4 +55,4 @@ SHUNT_CAL   = 13107.2e6 × CURRENT_LSB × R_shunt      (×4 for ADCRANGE = 1)
 
 SHUNT_CAL must land between 1 and 32767. With the minimum CURRENT_LSB this becomes `25000 × I_max × R_shunt`, so a shunt that uses the ADC range sensibly always fits.
 
-The [calculator]({{ '/' | relative_url }}) does all of this for your numbers, shows the error at your typical current and the heat at your maximum, and writes the code.
+The [shunt chooser]({{ '/#shunt' | relative_url }}) does all of this for your numbers and shows the error at your typical current and the heat at your maximum. Then [Set up my board]({{ '/#setup' | relative_url }}) writes the code.

@@ -6,7 +6,7 @@ permalink: /ina228-ina229-current-reading-wrong/
 
 Most wrong current readings on these chips come from a handful of mistakes, and the size of the error usually tells you which. Bus voltage doesn't depend on calibration, so if **voltage is right but current is wrong**, start here.
 
-To check your own register values, enter them in the calculator's [Fix a wrong reading]({{ '/#fix' | relative_url }}) tab. It works out the true current from the shunt voltage and names the mistake.
+To check your own register values, enter them in the setup helper's [Fix a wrong reading]({{ '/#fix' | relative_url }}) page. It works out the true current from the shunt voltage and names the mistake.
 
 ## Current, power, energy and charge are all zero
 
@@ -69,7 +69,7 @@ TI's FAQ also lists causes outside the registers: shunt tolerance larger than ex
 
 ## Current clips at a fixed value
 
-The shunt voltage is past full scale: ±163.84 mV (ADCRANGE 0) or ±40.96 mV (ADCRANGE 1). Use the wider range or a smaller shunt. The [calculator]({{ '/' | relative_url }}) shows the headroom for each shunt.
+The shunt voltage is past full scale: ±163.84 mV (ADCRANGE 0) or ±40.96 mV (ADCRANGE 1). Use the wider range or a smaller shunt. The [shunt chooser]({{ '/#shunt' | relative_url }}) shows the headroom for each shunt.
 
 ## Reading jumps between two values
 

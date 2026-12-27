@@ -23,7 +23,7 @@ Accumulation only works in **continuous** conversion modes. In triggered mode TI
 
 ## How long before it rolls over
 
-At **full-scale current** the 40-bit CHARGE register rolls over after `2^20` seconds, about **12.1 days**, whatever your shunt or CURRENT_LSB. At a lower average current it lasts longer in proportion: at 10 % of the maximum it's about 121 days. ENERGY usually lasts longer still, depending on bus voltage. The [calculator]({{ '/' | relative_url }}) shows both for your numbers.
+At **full-scale current** the 40-bit CHARGE register rolls over after `2^20` seconds, about **12.1 days**, whatever your shunt or CURRENT_LSB. At a lower average current it lasts longer in proportion: at 10 % of the maximum it's about 121 days. ENERGY usually lasts longer still, depending on bus voltage. The [shunt chooser]({{ '/#shunt' | relative_url }}) shows both for your numbers.
 
 On rollover the registers start again from zero and set **ENERGYOF** or **CHARGEOF** in DIAG_ALRT. Two catches:
 
