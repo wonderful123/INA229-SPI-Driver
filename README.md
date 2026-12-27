@@ -46,13 +46,13 @@ framework = arduino
 monitor_speed = 115200
 build_unflags = -std=gnu++11
 build_flags = -std=gnu++17
-lib_deps = wonderful123/INA229_SPI_Driver@1.0.0
+lib_deps = wonderful123/INA229_SPI_Driver@1.1.0
 ```
 
 The sketch also needs C++17 because it includes the driver's public headers.
 Copy [BasicReadings.ino](examples/BasicReadings/BasicReadings.ino) into
 `src/main.cpp` to try it. For Git-based installation, use
-`https://github.com/wonderful123/INA229-SPI-Driver.git#v1.0.0` as the dependency.
+`https://github.com/wonderful123/INA229-SPI-Driver.git#v1.1.0` as the dependency.
 
 ## Get your first reading
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 — unreleased
+
+Documentation, discoverability and build coverage. The driver code is unchanged.
+
+- Add a documentation site (GitHub Pages, `docs/`) with an INA228/INA229 shunt
+  calculator, a register decoder for wrong current readings, and guides to
+  ESP32 wiring, shunt selection, energy and charge, and INA229 libraries.
+- Link the calculator and guides from the README.
+- Improve the Arduino Library Manager and PlatformIO descriptions and keywords.
+- Compile every example on more Arduino cores in CI.
+
 ## 1.0.0 — 2026-10-31
 
 Initial public release of **INA229 SPI Driver**, a portable C++17 driver with
