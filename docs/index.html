@@ -390,7 +390,7 @@ function drawFix() {
   if (Number.isFinite(meter) && Number.isFinite(iTrue) && Math.abs(meter) > 0) {
     const k = Math.abs(iTrue) / Math.abs(meter);
     if (Math.abs(k - 1) <= 0.03) add('', 'The shunt voltage agrees with your meter', ` ${si(iTrue,'A')} from VSHUNT vs ${si(meter,'A')} measured.`);
-    else add('warn', `The shunt voltage says ${si(Math.abs(iTrue),'A')}, your meter says ${si(Math.abs(meter),'A')}`, ` This doesn't depend on SHUNT_CAL, so the problem is outside the registers: the real shunt value (${k.toPrecision(3)}× off), sense wires not taken from the shunt's own pads (Kelvin connection), or some current bypassing the shunt.`);
+    else add('warn', `The shunt voltage says ${si(Math.abs(iTrue),'A')}, your meter says ${si(Math.abs(meter),'A')}`, ` This doesn't depend on SHUNT_CAL, so the problem is outside the registers: a shunt that isn't its marked value (readings are ${k.toPrecision(3)}× the meter), sense wires not taken from the shunt's own pads (Kelvin connection), or some current bypassing the shunt.`);
   }
   if (!F.some(f => f.includes('class="bad"') || f.includes('class="warn"'))) add('', 'No problems found', ' If readings still look wrong, check the shunt value with a meter and the IN+ / IN− wiring.');
   const bad = F.filter(f => f.includes('class="bad"')).length;
