@@ -9,6 +9,11 @@ restore it after a detected mismatch.
 [Wiring and first reading](#get-your-first-reading) ·
 [Portable C++](#portable-c)
 
+**Tools and guides:** [Shunt and SHUNT_CAL calculator](https://wonderful123.github.io/INA229-SPI-Driver/) ·
+[Choosing a shunt](https://wonderful123.github.io/INA229-SPI-Driver/ina229-shunt-resistor-selection/) ·
+[Wrong current readings](https://wonderful123.github.io/INA229-SPI-Driver/ina228-ina229-current-reading-wrong/) ·
+[Battery energy and charge](https://wonderful123.github.io/INA229-SPI-Driver/ina229-battery-energy-charge/)
+
 Includes an ESP32 Arduino adapter and a portable C++17 core. The examples build
 on both [ESP32 toolchains](#compatibility-and-validation). Physical-device timing
 and measurement accuracy remain unverified. The INA228 uses I²C and requires a
@@ -70,6 +75,8 @@ ratings. VBUS is the voltage sense input. VS powers the INA229.
 See the [TI datasheet](https://www.ti.com/lit/ds/symlink/ina229.pdf).
 
 ### Configure and run BasicReadings
+
+Not sure which shunt to use? The [calculator](https://wonderful123.github.io/INA229-SPI-Driver/) suggests one for your current and writes this configuration for you.
 
 1. Set `config.shuntResistor` in ohms. The sketch uses **0.002 Ω (2 mΩ)**.
    A shunt marked **100 A / 50 mV** is **0.0005 Ω (0.5 mΩ)**.

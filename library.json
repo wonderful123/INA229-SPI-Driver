@@ -1,13 +1,17 @@
 {
   "name": "INA229_SPI_Driver",
   "version": "1.0.0",
-  "description": "C++17 SPI driver for the TI INA229 power, energy, and charge monitor, with an Arduino SPI adapter.",
+  "description": "TI INA229 SPI power monitor driver: bus voltage, signed current, power, energy and charge (coulomb counting) for battery and DC power monitoring. Portable C++17 core with an Arduino SPI adapter.",
   "keywords": [
-    "power",
-    "current",
-    "sensor",
+    "ina229",
+    "power-monitor",
+    "current-sensor",
+    "energy-meter",
+    "coulomb-counter",
+    "battery-monitor",
+    "shunt",
     "spi",
-    "ina229"
+    "esp32"
   ],
   "authors": [
     {
