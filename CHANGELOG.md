@@ -9,7 +9,10 @@ Documentation, discoverability and build coverage. The driver code is unchanged.
   ESP32 wiring, shunt selection, energy and charge, and INA229 libraries.
 - Link the calculator and guides from the README.
 - Improve the Arduino Library Manager and PlatformIO descriptions and keywords.
-- Compile every example on more Arduino cores in CI.
+- Support the Raspberry Pi Pico (RP2040) and Pico 2 (RP2350) with the Earle
+  Philhower Arduino core 6.5.0; every example compiles for both.
+- Compile every example on more Arduino cores in CI (RP2040, RP2350, ESP8266,
+  UNO R4, Teensy 4.1 and STM32). Only boards that pass are listed as supported.
 
 ## 1.0.0 — 2026-10-31
 

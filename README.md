@@ -14,8 +14,8 @@ restore it after a detected mismatch.
 [Wrong current readings](https://wonderful123.github.io/INA229-SPI-Driver/ina228-ina229-current-reading-wrong/) ·
 [Battery energy and charge](https://wonderful123.github.io/INA229-SPI-Driver/ina229-battery-energy-charge/)
 
-Includes an ESP32 Arduino adapter and a portable C++17 core. The examples build
-on both [ESP32 toolchains](#compatibility-and-validation). Physical-device timing
+Includes an Arduino SPI adapter and a portable C++17 core. The examples build
+for [ESP32 and Raspberry Pi Pico / Pico 2](#compatibility-and-validation). Physical-device timing
 and measurement accuracy remain unverified. The INA228 uses I²C and requires a
 different driver.
 
@@ -25,9 +25,11 @@ different driver.
 
 1. In **Boards Manager**, install **esp32 by Espressif Systems**. Use core
    **3.3.12** to match the tested build.
+   For a Raspberry Pi Pico or Pico 2, install **Raspberry Pi Pico/RP2040/RP2350**
+   by Earle F. Philhower (core 6.5.0 is tested) instead.
 2. In **Library Manager**, search for **INA229_SPI_Driver** by **Josh Jenkins**
    and install it.
-3. Select **ESP32 Dev Module** and open **File → Examples →
+3. Select **ESP32 Dev Module** (or your Pico board) and open **File → Examples →
    INA229_SPI_Driver → BasicReadings**.
 
 For ZIP installation, download the Arduino library ZIP from
@@ -67,7 +69,7 @@ Copy [BasicReadings.ino](examples/BasicReadings/BasicReadings.ino) into
 | MOSI | GPIO 23 |
 | CS | GPIO 5 |
 
-This pinout is for **ESP32 Dev Module**. For other boards, configure the SPI
+This pinout is for **ESP32 Dev Module**. On a Raspberry Pi Pico, `SPI` defaults to SCK GP18, MOSI GP19 and MISO GP16; the examples use GP5 for CS. For other boards, configure the SPI
 pins and chip select to match your wiring. Connect **IN+ and IN− across the
 shunt**, preferably with Kelvin sense connections, and **VBUS to the bus
 voltage being measured**, following the module's wiring instructions and
@@ -183,6 +185,7 @@ ctest --test-dir build --output-on-failure
 | Target | Build coverage |
 | --- | --- |
 | Arduino IDE or CLI | ESP32 Dev Module with Espressif Arduino core 3.3.12 |
+| Arduino IDE or CLI | Raspberry Pi Pico (RP2040) and Pico 2 (RP2350) with the Earle Philhower core 6.5.0 |
 | PlatformIO | `esp32dev` with `espressif32@6.10.0` (Arduino core 2.0.17) and explicit C++17 flags |
 | Other C++17 targets | Bring your own [`ISPI` adapter](src/INA229/ISPI.hpp) and validate on your board |
 | Classic Arduino Uno and Mega (AVR) | Unsupported with their default toolchains |

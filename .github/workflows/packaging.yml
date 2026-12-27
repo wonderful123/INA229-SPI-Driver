@@ -51,11 +51,11 @@ jobs:
       matrix:
         include:
           - name: Raspberry Pi Pico (RP2040)
-            core: rp2040:rp2040
+            core: rp2040:rp2040@6.5.0
             fqbn: rp2040:rp2040:rpipico
             url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
           - name: Raspberry Pi Pico 2 (RP2350)
-            core: rp2040:rp2040
+            core: rp2040:rp2040@6.5.0
             fqbn: rp2040:rp2040:rpipico2
             url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
           - name: ESP8266 NodeMCU

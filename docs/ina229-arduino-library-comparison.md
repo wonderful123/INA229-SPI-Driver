@@ -8,7 +8,7 @@ There are a few good ways to drive an INA229. Which is best depends mostly on yo
 
 ## Short answer
 
-- **ESP32 with Arduino or PlatformIO, and you want failures reported rather than shown as zeros:** INA229_SPI_Driver.
+- **ESP32 or Raspberry Pi Pico, and you want failures reported rather than shown as zeros:** INA229_SPI_Driver.
 - **Arduino Uno, Mega or another classic AVR board, or you need software SPI or alert limits:** Rob Tillaart's INA229.
 - **Home Assistant:** ESPHome's built-in `ina2xx_spi` sensor; no C++ needed.
 - **Rust and embedded-hal:** the `ina229` crate.
@@ -18,7 +18,7 @@ There are a few good ways to drive an INA229. Which is best depends mostly on yo
 | | INA229_SPI_Driver | RobTillaart/INA229 |
 | --- | --- | --- |
 | Install | Arduino Library Manager, PlatformIO registry | Arduino Library Manager; includes a PlatformIO `library.json` |
-| Boards | ESP32 (Arduino core 3.x) tested in CI; core is portable C++17 | All architectures (`architectures=*`) |
+| Boards | ESP32 and Raspberry Pi Pico / Pico 2, built in CI; core is portable C++17 | All architectures (`architectures=*`) |
 | C++ standard | Needs C++17 | Works with the default C++11 toolchains, AVR included |
 | SPI | Hardware SPI through an adapter; any SPI via the `ISPI` interface | Hardware or software SPI |
 | Readings | Volts, amps, watts, joules, coulombs, °C, each as `std::optional`: a failed read is empty, not 0 | Float/double values, plus raw register access |
