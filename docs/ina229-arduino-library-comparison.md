@@ -1,15 +1,14 @@
 ---
 title: INA229 libraries compared
-description: A fair comparison of INA229 drivers for Arduino, ESP32, PlatformIO, ESPHome and Rust, including INA229_SPI_Driver and Rob Tillaart's INA229 library, and which to choose for which board.
+description: INA229 drivers for Arduino, ESP32, Raspberry Pi Pico, PlatformIO, ESPHome and Rust compared by board support, error handling, reset recovery and setup.
 permalink: /ina229-arduino-library-comparison/
 ---
 
-There are a few good ways to drive an INA229. Which is best depends mostly on your board and whether you need the chip's alert thresholds. This page is written by the author of INA229_SPI_Driver, so it says plainly where the other options are the better choice.
+There are a few good ways to drive an INA229. Which one fits depends mostly on your board and platform. This page is written by the author of INA229_SPI_Driver.
 
 ## Short answer
 
-- **ESP32 or Raspberry Pi Pico, and you want failures reported rather than shown as zeros:** INA229_SPI_Driver.
-- **Arduino Uno, Mega or another classic AVR board, or you need software SPI or alert limits:** Rob Tillaart's INA229.
+- **ESP32, Raspberry Pi Pico or your own C++17 platform:** INA229_SPI_Driver. Failed reads are reported instead of shown as zeros, and settings are restored after a chip reset. It needs C++17, so classic AVR boards such as the Uno and Mega aren't supported.
 - **Home Assistant:** ESPHome's built-in `ina2xx_spi` sensor; no C++ needed.
 - **Rust and embedded-hal:** the `ina229` crate.
 
@@ -30,7 +29,7 @@ There are a few good ways to drive an INA229. Which is best depends mostly on yo
 | Tests | 117 native unit tests with sanitizers in CI | arduino_ci test runner in CI |
 | Licence | MIT | MIT |
 
-Rob Tillaart's README says his library is confirmed to work. INA229_SPI_Driver's core has been run with physical INA229s on a WCH CH582F, but its ESP32 and Pico builds have only been compiled and unit tested, and it has no published accuracy figures yet. If you need something proven on an Arduino board today, choose his. Check readings against a meter for your setup either way, and report what you find.
+INA229_SPI_Driver's core is platform independent and has been tested with real INA229s on a WCH CH582F. Its Arduino SPI adapter is unit tested but hasn't been run on a physical ESP32 or Pico yet. Whichever library you use, check the readings against a meter for your setup.
 
 ## Non-Arduino options
 
