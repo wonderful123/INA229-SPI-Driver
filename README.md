@@ -1,23 +1,82 @@
 # INA229 SPI Driver
 
-Read voltage and signed current from a **TI INA229** over SPI. Track signed
-amp-hours for battery monitoring, or read watts, watt-hours, and die temperature
-for DC power logging. The driver verifies configuration on startup and can
-restore it after a detected mismatch.
+[![Arduino Library](https://www.ardu-badge.com/badge/INA229_SPI_Driver.svg)](https://www.ardu-badge.com/INA229_SPI_Driver)
+[![PlatformIO Registry](https://badges.registry.platformio.org/packages/wonderful123/library/INA229_SPI_Driver.svg)](https://registry.platformio.org/libraries/wonderful123/INA229_SPI_Driver)
+[![Native tests](https://github.com/wonderful123/INA229-SPI-Driver/actions/workflows/tests.yml/badge.svg)](https://github.com/wonderful123/INA229-SPI-Driver/actions/workflows/tests.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Arduino IDE](#arduino-ide) · [PlatformIO](#platformio) ·
-[Wiring and first reading](#get-your-first-reading) ·
-[Portable C++](#portable-c)
+An Arduino and PlatformIO library for the **TI INA229** power monitor, for
+**ESP32** and **Raspberry Pi Pico**. Measure a battery or DC supply up to 85 V:
+volts, amps (charging and discharging), watts, watt-hours, amp-hours and
+temperature, over SPI.
 
-**Tools and guides:** [INA228/INA229 setup helper: check your shunt, get setup code, fix wrong readings](https://wonderful123.github.io/INA229-SPI-Driver/) ·
-[Choosing a shunt](https://wonderful123.github.io/INA229-SPI-Driver/ina229-shunt-resistor-selection/) ·
-[Wrong current readings](https://wonderful123.github.io/INA229-SPI-Driver/ina228-ina229-current-reading-wrong/) ·
-[Battery energy and charge](https://wonderful123.github.io/INA229-SPI-Driver/ina229-battery-energy-charge/)
+- **Every reading the chip offers**, in real units: no register maths.
+- **A failed read is reported, never shown as 0.** Each reading is a
+  `std::optional`, so bad wiring can't pass for "no current".
+- **Checks your settings before it starts** and explains a bad shunt or
+  current value in plain words.
+- **Survives chip resets.** It notices when the INA229 has lost its settings
+  and writes them back.
 
-Includes an Arduino SPI adapter and a portable C++17 core. The examples build
-for [ESP32 and Raspberry Pi Pico / Pico 2](#compatibility-and-validation). Physical-device timing
-and measurement accuracy remain unverified. The INA228 uses I²C and requires a
-different driver.
+## Quick look
+
+```cpp
+#include <INA229_SPI_Driver.h>
+
+INA229::ArduinoSPI sensorSPI{SPI, 5};   // chip select on pin 5
+INA229::INA229_Driver sensor{sensorSPI};
+
+void setup() {
+  Serial.begin(115200);
+  SPI.begin();
+  sensorSPI.begin();
+
+  INA229::DriverConfig config;
+  config.shuntResistor = 0.002;     // ohms (2 mΩ)
+  config.maxExpectedCurrent = 10;   // amps
+  if (sensor.begin(config) != INA229::Status::OK) Serial.println("INA229 not found");
+}
+
+void loop() {
+  const auto volts = sensor.getBusVoltage();
+  const auto amps = sensor.getCurrentAmps();
+  const auto ampHours = sensor.getChargeCoulombs();
+  if (volts && amps && ampHours) {
+    Serial.print(*volts, 3);           Serial.print(" V  ");
+    Serial.print(*amps, 4);            Serial.print(" A  ");
+    Serial.print(*ampHours / 3600, 4); Serial.println(" Ah");
+  } else {
+    Serial.println("read failed");    // a failed read is never shown as 0
+  }
+  delay(1000);
+}
+```
+
+```text
+12.012 V  1.0034 A  0.0421 Ah
+```
+
+The numbers are illustrative. [Install](#install) · [Wiring](#wire-the-sensor) ·
+[Examples](#examples) · [API](#measurement-api) · [Other platforms](#portable-c)
+
+## Not sure about your shunt?
+
+<a href="https://wonderful123.github.io/INA229-SPI-Driver/"><img src="docs/assets/setup-helper.png" width="480" alt="The setup helper checking a 15 mΩ shunt from 10 mA to 5 A: worst-case error 0.72 % at 10 mA and 0.051 % at 5 A"></a>
+
+The free [**setup helper**](https://wonderful123.github.io/INA229-SPI-Driver/)
+tells you whether your shunt suits your currents, how accurate it is from
+standby to full load and how hot it gets, then writes the setup code. It also
+covers the INA228, and has a
+[troubleshooter for wrong readings](https://wonderful123.github.io/INA229-SPI-Driver/#fix).
+Guides: [choosing a shunt](https://wonderful123.github.io/INA229-SPI-Driver/ina229-shunt-resistor-selection/) ·
+[battery energy and charge](https://wonderful123.github.io/INA229-SPI-Driver/ina229-battery-energy-charge/) ·
+[ESP32 wiring](https://wonderful123.github.io/INA229-SPI-Driver/ina229-esp32-wiring/) ·
+[INA229 libraries compared](https://wonderful123.github.io/INA229-SPI-Driver/ina229-arduino-library-comparison/)
+
+Using an **INA228**? It's the I²C version and needs a different library, such
+as Adafruit_INA228; the setup helper writes the code for it. On an Arduino Uno
+or Mega, use [Rob Tillaart's INA229](https://github.com/RobTillaart/INA229):
+this library needs C++17.
 
 ## Install
 
@@ -190,11 +249,20 @@ ctest --test-dir build --output-on-failure
 | Other C++17 targets | Bring your own [`ISPI` adapter](src/INA229/ISPI.hpp) and validate on your board |
 | Classic Arduino Uno and Mega (AVR) | Unsupported with their default toolchains |
 
+CI also compiles every example for ESP8266, Arduino UNO R4 Minima, Teensy 4.1
+and STM32 Nucleo F411RE, but those boards aren't declared as supported yet.
+
+**Hardware status:** all of this is build and unit-test coverage. Timing and
+measurement accuracy haven't yet been verified on a physical INA229. If you
+run it on real hardware, please
+[open an issue](https://github.com/wonderful123/INA229-SPI-Driver/issues/new)
+with your board, shunt and how the readings compare with a meter, whether good
+or bad.
+
 The [v1.0.0 changelog](CHANGELOG.md) records 117 passing native checks,
 including C++17 compatibility and Arduino SPI transaction tests, plus
 sanitizer runs. CI runs the [native tests](.github/workflows/tests.yml) and
-[builds the ESP32 examples](.github/workflows/packaging.yml) on both embedded
-toolchains.
+[builds the examples](.github/workflows/packaging.yml) for every board listed here.
 
 [MIT License](LICENSE) · [Changelog](CHANGELOG.md) ·
 [Release workflow](.github/workflows/release.yml)
