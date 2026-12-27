@@ -118,6 +118,8 @@ Copy [BasicReadings.ino](examples/BasicReadings/BasicReadings.ino) into
 
 ### Wire the sensor
 
+<img src="docs/assets/ina229-esp32-wiring.jpg" width="720" alt="Wiring diagram of an ESP32 and an INA229 module: 3V3 to VCC, GND to GND, GPIO 5 to CS, GPIO 18 to SCLK, GPIO 19 to MISO, GPIO 23 to MOSI and optional GPIO 22 to ALERT. An external shunt sits between the main fuse and the load, with IN+ and VBUS on the battery side and IN− on the load side">
+
 | INA229 module | ESP32 Dev Module |
 | --- | --- |
 | VS / module supply | 3.3 V, if supported by the module |

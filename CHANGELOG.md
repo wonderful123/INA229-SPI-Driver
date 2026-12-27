@@ -11,6 +11,7 @@ Documentation only. The driver code is unchanged.
   correct for them.
 - Update the hardware status: tested with real INA229s on a WCH CH582F. The
   Arduino SPI adapter is unit tested but not yet run on a physical ESP32 or Pico.
+- Add an ESP32 wiring diagram to the README and wiring guide.
 - Simplify the library comparison and board support notes.
 
 ## 1.1.0 — 2026-12-28
