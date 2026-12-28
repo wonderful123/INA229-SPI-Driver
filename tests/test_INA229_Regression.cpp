@@ -38,6 +38,24 @@ struct DroppedRegisterSpi : RegisterSPI {
   }
 };
 
+// Every read returns one level, as when MISO floats or the chip loses power.
+struct DisconnectableSpi : RegisterSPI {
+  bool connected = true;
+  uint8_t idleLevel = 0;
+  size_t reads = 0;
+  void read(uint8_t command, uint8_t *destination, size_t length) override {
+    ++reads;
+    if (connected)
+      RegisterSPI::read(command, destination, length);
+    else
+      std::fill(destination, destination + length, idleLevel);
+  }
+  void write(uint8_t command, const uint8_t *source, size_t length) override {
+    if (connected)
+      RegisterSPI::write(command, source, length);
+  }
+};
+
 TEST(Baseline, NotInitialized) {
   RegisterSPI spi;
   INA229_Driver driver{spi};
@@ -250,6 +268,67 @@ TEST(Regression, InvalidEnumsRejected) {
   config = validConfig();
   config.tempTime = static_cast<ConversionTime>(8);
   EXPECT_EQ(config.validate(), Status::ERR_INVALID_CONFIG);
+}
+
+TEST(Regression, DisconnectIsReportedOnTheFirstRead) {
+  for (uint8_t level : {uint8_t{0x00}, uint8_t{0xff}}) {
+    DisconnectableSpi spi;
+    INA229_Driver driver{spi};
+    ASSERT_EQ(driver.begin(validConfig()), Status::OK);
+    spi[Register::CURRENT] = 0x400000;
+    ASSERT_DOUBLE_EQ(driver.getCurrentAmps().value(), 5);
+
+    spi.connected = false;
+    spi.idleLevel = level;
+    for (int attempt = 0; attempt < 20; ++attempt) {
+      EXPECT_FALSE(driver.getCurrentAmps());
+      EXPECT_FALSE(driver.getBusVoltage());
+      EXPECT_FALSE(driver.getDieTemperature());
+      EXPECT_FALSE(driver.getPowerWatts());
+      EXPECT_FALSE(driver.getEnergyJoules());
+      EXPECT_FALSE(driver.getChargeCoulombs());
+      EXPECT_EQ(driver.getLastStatus(), Status::ERR_COMM);
+    }
+
+    spi.connected = true;
+    EXPECT_DOUBLE_EQ(driver.getCurrentAmps().value(), 5);
+    EXPECT_EQ(driver.getLastStatus(), Status::OK);
+  }
+}
+
+TEST(Regression, GenuineZeroAndMinusOneCountsAreReturned) {
+  DisconnectableSpi spi;
+  INA229_Driver driver{spi};
+  ASSERT_EQ(driver.begin(validConfig()), Status::OK);
+  spi[Register::CURRENT] = 0;
+  spi[Register::CHARGE] = 0xffffffffff;
+  for (int attempt = 0; attempt < 20; ++attempt) {
+    EXPECT_DOUBLE_EQ(driver.getCurrentAmps().value(), 0);
+    EXPECT_DOUBLE_EQ(driver.getChargeCoulombs().value(), -10.0 / 524288);
+    EXPECT_EQ(driver.getLastStatus(), Status::OK);
+  }
+}
+
+TEST(Regression, ZeroFromAResetDeviceIsDiscardedThenRecovered) {
+  DisconnectableSpi spi;
+  INA229_Driver driver{spi};
+  ASSERT_EQ(driver.begin(validConfig()), Status::OK);
+  spi.reset();
+  EXPECT_FALSE(driver.getCurrentAmps());
+  spi[Register::CURRENT] = 0x400000;
+  EXPECT_DOUBLE_EQ(driver.getCurrentAmps().value(), 5);
+  EXPECT_EQ(spi[Register::SHUNT_CAL], validConfig().getShuntCalValue());
+}
+
+TEST(Regression, OrdinaryReadingsNeedNoExtraTransactions) {
+  DisconnectableSpi spi;
+  INA229_Driver driver{spi};
+  ASSERT_EQ(driver.begin(validConfig()), Status::OK);
+  spi[Register::CURRENT] = 0x400000;
+  spi.reads = 0;
+  for (int attempt = 0; attempt < 7; ++attempt)
+    EXPECT_TRUE(driver.getCurrentAmps());
+  EXPECT_EQ(spi.reads, 7u);
 }
 
 } // namespace
