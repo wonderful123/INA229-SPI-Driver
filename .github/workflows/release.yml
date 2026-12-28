@@ -2,6 +2,13 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # Run by hand to create the tag and the release from main.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to create, such as v1.1.1'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -14,10 +21,13 @@ jobs:
     uses: ./.github/workflows/packaging.yml
   publish:
     needs: [native, packaging]
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -25,12 +35,12 @@ jobs:
           python-version: '3.12'
       - run: pip install platformio==6.1.18
       - name: Validate tag and build release assets
-        run: python scripts/package_release.py --tag "$GITHUB_REF_NAME"
+        run: python scripts/package_release.py --tag "$TAG"
       - name: Publish verified GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          gh release create "$GITHUB_REF_NAME"
-          --verify-tag --title "INA229 SPI Driver $GITHUB_REF_NAME"
+          gh release create "$TAG"
+          --target "$GITHUB_SHA" --title "INA229 SPI Driver $TAG"
           --notes-file dist/release-notes.md
           dist/*.zip dist/*.tar.gz dist/SHA256SUMS
