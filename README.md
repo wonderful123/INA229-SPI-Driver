@@ -12,7 +12,8 @@ temperature, over SPI.
 
 - **Every reading the chip offers**, in real units: no register maths.
 - **A failed read is reported, never shown as 0.** Each reading is a
-  `std::optional`, so bad wiring can't pass for "no current".
+  `std::optional`: if the chip stops responding you get an empty value, so a
+  loose wire can't pass for "no current".
 - **Checks your settings before it starts** and explains a bad shunt or
   current value in plain words.
 - **Survives chip resets.** It notices when the INA229 has lost its settings
@@ -106,13 +107,13 @@ framework = arduino
 monitor_speed = 115200
 build_unflags = -std=gnu++11
 build_flags = -std=gnu++17
-lib_deps = wonderful123/INA229_SPI_Driver@1.1.0
+lib_deps = wonderful123/INA229_SPI_Driver
 ```
 
 The sketch also needs C++17 because it includes the driver's public headers.
 Copy [BasicReadings.ino](examples/BasicReadings/BasicReadings.ino) into
 `src/main.cpp` to try it. For Git-based installation, use
-`https://github.com/wonderful123/INA229-SPI-Driver.git#v1.1.0` as the dependency.
+`https://github.com/wonderful123/INA229-SPI-Driver.git#v1.1.1` as the dependency.
 
 ## Get your first reading
 
@@ -190,8 +191,11 @@ headers are available for existing sketches.
 
 Every measurement getter returns `std::optional<double>`. An empty value
 means the driver did not pass its health check. A populated value means the
-health check allowed the read, sometimes using cached state. The SPI
-interface has no per-transfer error result. Getters read individual
+health check allowed the read, sometimes using cached state. A register that
+reads as all zeros or all ones is checked against the chip's settings before
+it is returned, so a lost connection isn't reported as zero. The SPI interface
+has no per-transfer error result, so other corrupted data isn't detected on
+each read. Getters read individual
 registers and can return data from different conversion cycles.
 
 ### Configuration and recovery
@@ -257,8 +261,9 @@ and STM32 Nucleo F411RE, but those boards aren't declared as supported yet.
 is platform independent, so the same code runs on ESP32, Raspberry Pi Pico and
 any other C++17 target; only the SPI adapter changes. The included Arduino
 adapter is a thin wrapper around the standard SPI library and is covered by
-unit tests, but hasn't been run on a physical ESP32 or Pico yet. If you run it
-on either, please
+unit tests, but hasn't been run on a physical ESP32 or Pico yet. The
+lost-connection check added in 1.1.1 is unit tested only so far. If you run
+the library on real hardware, please
 [open an issue](https://github.com/wonderful123/INA229-SPI-Driver/issues/new)
 with your board, shunt and how the readings compare with a meter, whether good
 or bad.
