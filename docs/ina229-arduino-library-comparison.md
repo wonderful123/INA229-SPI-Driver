@@ -26,7 +26,7 @@ There are a few good ways to drive an INA229. Which one fits depends mostly on y
 | After a chip reset | Detects it and restores settings | Not covered in its README |
 | Alert thresholds | Reads diagnostic flags; no threshold setters yet | Setters for shunt, bus, temperature and power limits |
 | Temperature compensation | Yes | Yes |
-| Tests | 117 native unit tests with sanitizers in CI | arduino_ci test runner in CI |
+| Tests | 121 native unit tests with sanitizers in CI | arduino_ci test runner in CI |
 | Licence | MIT | MIT |
 
 INA229_SPI_Driver's core is platform independent and has been tested with real INA229s on a WCH CH582F. Its Arduino SPI adapter is unit tested but hasn't been run on a physical ESP32 or Pico yet. Whichever library you use, check the readings against a meter for your setup.
