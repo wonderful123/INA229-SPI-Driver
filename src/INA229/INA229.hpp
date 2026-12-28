@@ -211,6 +211,9 @@ private:
   mutable bool _isHealthyCached = false;
   mutable uint8_t _healthCheckCounter = 0;
   static constexpr uint8_t HEALTH_CHECK_INTERVAL = 8;
+
+  // Set when the last register read was all zeros or all ones.
+  mutable bool _lastReadIsBlank = false;
   static constexpr int RESET_POLL_ATTEMPTS = 32;
 
   /**
@@ -223,6 +226,15 @@ private:
    * @return true if hardware is functional, false otherwise.
    */
   [[nodiscard]] bool ensureHealthy() const noexcept;
+
+  /**
+   * @brief Decides whether an all-zeros or all-ones reading is genuine.
+   *
+   * Reads the configuration back immediately, whatever the cached health state.
+   *
+   * @return true if the device still holds its settings, so the value is real.
+   */
+  [[nodiscard]] bool confirmBlankRead() const noexcept;
 
   /**
    * @brief Restores configuration settings to hardware following an unexpected
@@ -272,6 +284,8 @@ private:
    * @brief Templated safety wrapper for data acquisition and register reads.
    *
    * Evaluates `ensureHealthy()` prior to executing reading closure `readFn`.
+   * An all-zeros or all-ones register is confirmed before it is returned, so a
+   * lost connection isn't reported as a zero measurement.
    *
    * @tparam ReadFn Callable reading logic type.
    * @param readFn Lambda/function executing register read and conversion.
@@ -281,7 +295,14 @@ private:
   template <typename ReadFn>
   [[nodiscard]] auto safeMeasure(ReadFn &&readFn) const {
     using ReturnType = decltype(readFn());
-    return ensureHealthy() ? std::optional<ReturnType>{readFn()} : std::nullopt;
+    if (!ensureHealthy()) {
+      return std::optional<ReturnType>{};
+    }
+    std::optional<ReturnType> result{readFn()};
+    if (_lastReadIsBlank && !confirmBlankRead()) {
+      result.reset();
+    }
+    return result;
   }
 };
 

@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 — 2026-12-28
 
-Documentation only. The driver code is unchanged.
-
+- Report a lost connection on the first read. The driver confirms the chip's
+  settings whenever a register reads as all zeros or all ones. Before this, up
+  to seven readings could show 0 or a wrong value after a wire came loose.
+  This check is covered by unit tests and not yet by a hardware test.
 - Fix the setup helper's largest current. It showed only the shunt's input
   limit (±10.9 A in the example); it now shows that and the configured current
   limit (±5 A), and says which one stops the readings.

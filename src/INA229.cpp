@@ -66,6 +66,21 @@ bool INA229_Driver::ensureHealthy() const noexcept {
   return _isHealthyCached;
 }
 
+bool INA229_Driver::confirmBlankRead() const noexcept {
+  _healthCheckCounter = 0;
+  if (configurationMatches(_storedConfig)) {
+    _lastStatus = Status::OK;
+    _isHealthyCached = true;
+    return true;
+  }
+
+  // The blank value came from a missing or reset device. Discard it, and let
+  // the next access restore the settings and report the outcome.
+  _lastStatus = Status::ERR_COMM;
+  _isHealthyCached = false;
+  return false;
+}
+
 void INA229_Driver::invalidateHealthCache() noexcept {
   _isHealthyCached = false;
   _healthCheckCounter = 0;
@@ -239,7 +254,11 @@ uint64_t INA229_Driver::readRegister(Register reg) const {
   std::array<uint8_t, 5> buffer{};
   _spi.read(cmd, buffer.data(), width);
 
-  return DataUtility::packBytes(buffer.data(), width);
+  // A disconnected or unpowered device reads as one repeated level.
+  const uint64_t value = DataUtility::packBytes(buffer.data(), width);
+  const uint64_t allOnes = (uint64_t{1} << (8 * width)) - 1;
+  _lastReadIsBlank = value == 0 || value == allOnes;
+  return value;
 }
 
 } // namespace INA229
